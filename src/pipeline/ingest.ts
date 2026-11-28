@@ -1,0 +1,136 @@
+import { eq, sql } from "drizzle-orm";
+import type { Db } from "@/db/client";
+import { importBatches, items, sources } from "@/db/schema";
+import { cleanText, type Voice } from "./clean";
+import type { RawItem } from "./raw-item";
+
+export type IngestMethod = "api" | "csv" | "paste" | "doc";
+
+export type IngestSummary = {
+  batchId: string;
+  received: number;
+  kept: number;
+  dropped: { empty: number; too_short: number; duplicate: number };
+};
+
+export async function findSourceByName(db: Db, name: string) {
+  const [row] = await db
+    .select()
+    .from(sources)
+    .where(eq(sources.name, name))
+    .limit(1);
+  return row;
+}
+
+/**
+ * Cleans every raw item (PII scrub first), then stores the survivors.
+ * Idempotent: items whose dedupe hash already exists are counted as duplicates.
+ */
+export async function ingestItems(
+  db: Db,
+  params: {
+    sourceId: string;
+    voice: Voice;
+    method: IngestMethod;
+    fileName?: string;
+    raw: RawItem[];
+    skippedRows?: number;
+  },
+): Promise<IngestSummary> {
+  const dropped = {
+    empty: params.skippedRows ?? 0,
+    too_short: 0,
+    duplicate: 0,
+  };
+  const rows: (typeof items.$inferInsert)[] = [];
+  const seen = new Set<string>();
+
+  const [batch] = await db
+    .insert(importBatches)
+    .values({
+      sourceId: params.sourceId,
+      method: params.method,
+      fileName: params.fileName ?? null,
+    })
+    .returning({ id: importBatches.id });
+
+  for (const raw of params.raw) {
+    const cleaned = cleanText(raw.text);
+    if (!cleaned.ok) {
+      dropped[cleaned.reason] += 1;
+      continue;
+    }
+    const { text, language, dedupeHash } = cleaned.value;
+    if (seen.has(dedupeHash)) {
+      dropped.duplicate += 1;
+      continue;
+    }
+    seen.add(dedupeHash);
+    rows.push({
+      sourceId: params.sourceId,
+      batchId: batch.id,
+      externalId: raw.externalId,
+      publicUrl: raw.publicUrl,
+      text,
+      rating: raw.rating,
+      postedAt: raw.postedAt,
+      voice: params.voice,
+      dedupeHash,
+      language,
+    });
+  }
+
+  let kept = 0;
+  const CHUNK = 200;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const inserted = await db
+      .insert(items)
+      .values(rows.slice(i, i + CHUNK))
+      .onConflictDoNothing({ target: items.dedupeHash })
+      .returning({ id: items.id });
+    kept += inserted.length;
+  }
+  dropped.duplicate += rows.length - kept;
+
+  await db
+    .update(importBatches)
+    .set({
+      rowCount: params.raw.length + (params.skippedRows ?? 0),
+      keptCount: kept,
+      notes: JSON.stringify({ dropped }),
+    })
+    .where(eq(importBatches.id, batch.id));
+
+  return { batchId: batch.id, received: params.raw.length, kept, dropped };
+}
+
+export async function addSource(
+  db: Db,
+  input: {
+    type: string;
+    name: string;
+    urlOrId?: string;
+    accessMethod: string;
+    accessNote: string;
+  },
+) {
+  const [row] = await db
+    .insert(sources)
+    .values({
+      type: input.type,
+      name: input.name,
+      urlOrId: input.urlOrId ?? null,
+      accessMethod: input.accessMethod,
+      accessNote: input.accessNote,
+      status: "active",
+    })
+    .returning();
+  return row;
+}
+
+export async function listSources(db: Db) {
+  return db
+    .select()
+    .from(sources)
+    .where(sql`not ${sources.isDemo}`);
+}

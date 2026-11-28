@@ -16,11 +16,17 @@
     "db:seed": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/seed.ts",
     "db:unseed": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/seed.ts --clear",
     "db:viewer-role": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/viewer-role.ts",
-    "db:test-roles": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/test-roles.ts"
+    "db:test-roles": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/test-roles.ts",
+    "pipeline:source": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/pipeline.ts source",
+    "pipeline:collect": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/pipeline.ts collect",
+    "pipeline:import": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/pipeline.ts import",
+    "pipeline:clean": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/pipeline.ts clean",
+    "pipeline:stats": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/pipeline.ts stats"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
+    "google-play-scraper": "^10.1.4",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

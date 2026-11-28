@@ -24,6 +24,7 @@ export const WORKSPACE_NAV: readonly NavItem[] = [
 
 export const ADMIN_NAV: readonly NavItem[] = [
   { href: "/admin/run", label: "Run", title: "Run pipeline" },
+  { href: "/admin/import", label: "Import", title: "Import and stats" },
   { href: "/admin/golden-set", label: "Golden set", title: "Golden set" },
   {
     href: "/admin/approve",
