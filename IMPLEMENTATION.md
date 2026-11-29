@@ -119,7 +119,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `feat(data): downloadable CSV/JSON with dictionary and run stamp`
 - **GATE:** none.
 
-## Stage 11: Wire UI to data (Overview, /data explorer and /downloads done in the 2026-11-29 UI change; remaining pages still to wire)
+## Stage 11: Wire UI to data (Overview, /data, /downloads, Insights, Opportunities, Answers, Bias and limits, Evidence and Checks are wired; Journey stays a placeholder until Stage 14b)
 - **Objective:** all pages show real approved data.
 - **Tasks:** Overview, Insights (filters, ranking-rule line, charts, returners vs non-returners), Opportunities, Answers, Bias and limits, Evidence, Data, Checks, How it works (1920×1080, text ≥ 26 px, colour-blind-safe); loading/empty/error states; n on every chart; banners.
 - **Files touched:** `src/app/**`, `src/components/charts/**`.

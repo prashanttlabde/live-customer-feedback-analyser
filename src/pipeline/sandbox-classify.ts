@@ -37,7 +37,7 @@ export async function classifySandboxText(
     0,
     MAX_SANDBOX_CHARS,
   );
-  const themes = loadThemes(join(root, "prompts/themes.v1.json"));
+  const themes = loadThemes();
   const system = readFileSync(
     join(root, "prompts/classify.v1.md"),
     "utf8",

@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import { z } from "zod";
+import themesJson from "../../prompts/themes.v1.json";
 
 const themeFileSchema = z.object({
   version: z.string(),
@@ -15,8 +15,9 @@ const themeFileSchema = z.object({
 
 export type ThemeFile = z.infer<typeof themeFileSchema>;
 
-export function loadThemes(path = "prompts/themes.v1.json"): ThemeFile {
-  return themeFileSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+/** The theme list is bundled at build time, so it is available on every deployment target. */
+export function loadThemes(): ThemeFile {
+  return themeFileSchema.parse(themesJson);
 }
 
 export function themeListForPrompt(file: ThemeFile): string {

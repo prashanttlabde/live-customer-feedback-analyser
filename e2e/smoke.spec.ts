@@ -158,6 +158,38 @@ test.describe("data pages", () => {
   });
 });
 
+test.describe("workspace pages", () => {
+  const pages: [string, string][] = [
+    ["/insights", "Insights"],
+    ["/opportunities", "Opportunities"],
+    ["/answers", "Answers to Q1-Q8"],
+    ["/bias-and-limits", "Bias and limits"],
+    ["/evidence", "Evidence"],
+    ["/checks", "Checks"],
+    ["/how-it-works", "How it works"],
+  ];
+  for (const [path, title] of pages) {
+    test(`${path} loads without admin controls`, async ({ page }) => {
+      await page.goto(path);
+      await expect(
+        page.getByRole("heading", { name: title, level: 1 }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: /approve|re-scrub|run checks/i }),
+      ).toHaveCount(0);
+    });
+  }
+
+  test("bias page always shows the silent non-returner banner", async ({
+    page,
+  }) => {
+    await page.goto("/bias-and-limits");
+    await expect(
+      page.getByText("Public data cannot see silent non-returners."),
+    ).toBeVisible();
+  });
+});
+
 test.describe("mobile navigation", () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
