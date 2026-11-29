@@ -1,9 +1,8 @@
 /** A coarse, non-sensitive reason for a 500, so a deployment problem can be told apart from a code bug. */
-export function serverErrorCode(
-  error: unknown,
-): "config_missing" | "file_missing" | "database" | "unknown" {
+export function serverErrorCode(error: unknown): string {
   const text = String(error);
-  if (/is not set/i.test(text)) return "config_missing";
+  const missing = text.match(/\b([A-Z][A-Z0-9_]{3,}) is not set/);
+  if (missing) return `config_missing:${missing[1]}`;
   if (/ENOENT/i.test(text)) return "file_missing";
   if (/neon|database|relation|permission denied|fetch failed/i.test(text))
     return "database";
