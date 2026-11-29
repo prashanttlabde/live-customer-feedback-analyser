@@ -25,6 +25,26 @@ import {
 } from "@/schemas/classification";
 import { fail, pass, type CheckResult } from "./types";
 
+type AnswerJson = {
+  answer?: string;
+  extra?: string[];
+  limitations?: string[];
+  quotes?: { quote: string; source?: string }[];
+  stats?: { label: string }[];
+};
+
+/** Every piece of free text an answer shows viewers (numbers excluded). */
+export function answerText(json: unknown): string {
+  const a = (json ?? {}) as AnswerJson;
+  return [
+    a.answer ?? "",
+    ...(a.extra ?? []),
+    ...(a.limitations ?? []),
+    ...(a.quotes ?? []).map((q) => q.quote),
+    ...(a.stats ?? []).map((s) => s.label),
+  ].join("\n");
+}
+
 export type CheckConfig = {
   minN: number;
   minCitations: number;
@@ -198,8 +218,9 @@ export async function runAllChecks(
 
   // 4. No PII patterns in stored text or answers.
   const itemsWithPii = rows.filter((r) => containsPii(r.text));
+  // Scan the answers' text, not their numbers: confidence-range decimals look like phone numbers.
   const answersWithPii = answerRows.filter((a) =>
-    containsPii(JSON.stringify(a.answerJson)),
+    containsPii(answerText(a.answerJson)),
   );
   results.push(
     itemsWithPii.length + answersWithPii.length === 0
