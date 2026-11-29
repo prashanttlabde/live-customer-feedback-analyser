@@ -36,7 +36,7 @@ Independent student project. Not affiliated with Urban Company. Uses only public
 ```
 pnpm pipeline:source add|list          # source registry
 pnpm pipeline:collect apple|play|youtube --source "<name>" ...
-pnpm pipeline:import csv|paste|doc --source "<name>" --file path
+pnpm pipeline:import csv|paste|doc --source "<name>" --file path [--market IN|AE|SA|other]   # market defaults to the source label, then the text heuristic
 pnpm pipeline:clean                    # re-scrub stored items
 pnpm pipeline:opencode                 # open-coding pilot (no fixed themes)
 pnpm pipeline:classify [--yes --wait]  # dry run shows the estimate; --yes starts; --wait resumes after quota resets
@@ -48,6 +48,9 @@ pnpm pipeline:journey [--yes --wait --source "<name>" --band "1-2 stars" --limit
 pnpm pipeline:evidence                 # writes docs/pilot/evidence-log.md
 ```
 Golden set, corrections and approval also have admin pages (`/admin/golden-set`, `/admin/approve`).
+
+## Market scope
+Only India items are analysed. Each item stores `market`, `market_method` and `in_scope_india`; non-India items stay in the database but are excluded from classification, aggregates, rankings, downloads, Ask, Journey and the golden set. Counts (collected, kept, excluded) appear on the Data page and in the Evidence export.
 
 ## Data sources
 Apple App Store public reviews feed, Google Play (public pages, newest first), YouTube Data API, and manual CSV/paste import for Trustpilot and others. Some imported files supplied paraphrased summaries; those sources are labelled "summarised" and kept out of the golden set. See `ARCHITECTURE.md` for the source access matrix and `docs/import-template.csv` for the CSV format.

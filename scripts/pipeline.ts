@@ -34,6 +34,7 @@ const { positionals, values } = parseArgs({
     file: { type: "string" },
     split: { type: "string" },
     country: { type: "string" },
+    market: { type: "string" },
   },
 });
 
@@ -89,6 +90,13 @@ async function main(): Promise<void> {
           sourceId: source.id,
           voice: "customer",
           method: "api",
+          // Apple and Play are fetched for the India storefront; YouTube has no market, so the text decides.
+          market:
+            sub === "apple"
+              ? (values.country ?? "in").toUpperCase()
+              : sub === "play"
+                ? "IN"
+                : values.market,
           raw,
         }),
       ),
@@ -116,6 +124,8 @@ async function main(): Promise<void> {
       voice: sub === "doc" ? "company" : "customer",
       method: sub === "csv" ? "csv" : sub === "paste" ? "paste" : "doc",
       fileName: values.file,
+      // Manual imports take the batch market from --market, else from the source label.
+      market: values.market ?? source.name,
       raw: parsed.items,
       skippedRows: parsed.skippedRows,
     });

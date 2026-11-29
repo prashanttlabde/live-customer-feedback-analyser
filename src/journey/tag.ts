@@ -55,6 +55,7 @@ export async function selectJourneyPending(
         eq(classifications.model, main.model),
         eq(items.voice, "customer"),
         eq(items.isDemo, false),
+        eq(items.inScopeIndia, true),
         sql`not (${classifications.themes} = array['T17']::text[])`,
         notInArray(items.id, done),
       ),

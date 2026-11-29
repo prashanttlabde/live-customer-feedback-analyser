@@ -43,7 +43,7 @@ export async function retrieveEvidence(
     join classifications c on c.item_id = i.id
     join sources s on s.id = i.source_id
     where i.tsv @@ to_tsquery('simple', ${tsquery})
-      and i.voice = 'customer' and not i.is_demo
+      and i.voice = 'customer' and not i.is_demo and i.in_scope_india
       and c.prompt_version = ${run.promptVersion}
       and c.themes_version = ${run.themesVersion}
       and c.model = ${run.model}

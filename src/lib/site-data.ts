@@ -34,7 +34,7 @@ export const getRunSummary = cache(async (): Promise<RunSummary> => {
         const db = getDb();
         const run = await getVisibleRun(db, getAppMode());
         const collected = await db.execute(
-          sql`select count(*)::int n from items where not is_demo and voice = 'customer'`,
+          sql`select count(*)::int n from items where not is_demo and in_scope_india and voice = 'customer'`,
         );
         if (!run)
           return { ...EMPTY, collected: Number(collected.rows[0]?.n ?? 0) };
@@ -47,7 +47,7 @@ export const getRunSummary = cache(async (): Promise<RunSummary> => {
         join items i on i.id = c.item_id
         join sources s on s.id = i.source_id
         where c.prompt_version = ${run.promptVersion} and c.themes_version = ${run.themesVersion}
-          and c.model = ${run.model} and not i.is_demo and i.voice = 'customer'`);
+          and c.model = ${run.model} and not i.is_demo and i.in_scope_india and i.voice = 'customer'`);
         const failing = await db
           .select({ n: sql<number>`count(*)::int` })
           .from(checks)

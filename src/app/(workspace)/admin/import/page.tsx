@@ -42,7 +42,9 @@ export default async function ImportPage() {
               <tr>
                 <th className="py-1">Source</th>
                 <th>Voice</th>
-                <th className="text-right">Items</th>
+                <th className="text-right">Collected</th>
+                <th className="text-right">Kept (India)</th>
+                <th className="text-right">Excluded</th>
               </tr>
             </thead>
             <tbody>
@@ -53,7 +55,9 @@ export default async function ImportPage() {
                 >
                   <td className="py-1">{r.source}</td>
                   <td>{r.voice}</td>
-                  <td className="text-right">{r.items}</td>
+                  <td className="text-right">{r.collected}</td>
+                  <td className="text-right">{r.kept}</td>
+                  <td className="text-right">{r.excluded}</td>
                 </tr>
               ))}
             </tbody>

@@ -30,7 +30,8 @@
     "pipeline:checks": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/checks.ts",
     "pipeline:approve": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/checks.ts --approve",
     "e2e": "playwright test",
-    "pipeline:journey": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/journey.ts"
+    "pipeline:journey": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/journey.ts",
+    "db:backfill-market": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/backfill-market.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

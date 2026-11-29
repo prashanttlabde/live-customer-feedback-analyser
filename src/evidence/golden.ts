@@ -31,11 +31,23 @@ export async function generateGoldenSet(
   run: RunSpec,
   seed: number,
 ): Promise<number> {
-  const existing = await db
-    .select({ id: goldenSet.id })
+  // Idempotent and self-repairing: non-India items (excluded from all results) are removed from an
+  // existing set, keeping every other hand label, and the set is topped back up with India items.
+  const current = await db
+    .select({
+      id: goldenSet.id,
+      itemId: goldenSet.itemId,
+      inScope: items.inScopeIndia,
+    })
     .from(goldenSet)
+    .innerJoin(items, eq(items.id, goldenSet.itemId))
     .where(eq(goldenSet.seed, seed));
-  if (existing.length > 0) return existing.length;
+  const stale = current.filter((r) => !r.inScope).map((r) => r.id);
+  if (stale.length > 0)
+    await db.delete(goldenSet).where(inArray(goldenSet.id, stale));
+  const keep = current.filter((r) => r.inScope);
+  const needed = GOLDEN_SIZE - keep.length;
+  if (needed <= 0) return keep.length;
 
   const rows = await db
     .select({ id: items.id, type: sources.type, source: sources.name })
@@ -49,27 +61,31 @@ export async function generateGoldenSet(
         eq(classifications.model, run.model),
         eq(items.voice, "customer"),
         eq(items.isDemo, false),
+        eq(items.inScopeIndia, true),
         sql`not (${classifications.themes} = array['T17']::text[])`,
       ),
     );
-  const eligible = rows.filter((r) => !SUMMARISED.test(r.source));
+  const taken = new Set(keep.map((r) => r.itemId));
+  const eligible = rows.filter(
+    (r) => !SUMMARISED.test(r.source) && !taken.has(r.id),
+  );
   const byType = new Map<string, string[]>();
   for (const r of eligible)
     byType.set(r.type, [...(byType.get(r.type) ?? []), r.id]);
   const quota = allocate(
     Object.fromEntries([...byType].map(([k, v]) => [k, v.length])),
-    GOLDEN_SIZE,
-    2,
+    needed,
+    Math.min(2, needed),
   );
   const picked: string[] = [];
   for (const [type, ids] of byType)
     picked.push(...seededShuffle(ids, seed).slice(0, quota[type]));
-  const chosen = seededShuffle(picked, seed + 1).slice(0, GOLDEN_SIZE);
+  const chosen = seededShuffle(picked, seed + 1).slice(0, needed);
   if (chosen.length > 0)
     await db
       .insert(goldenSet)
       .values(chosen.map((itemId) => ({ seed, itemId })));
-  return chosen.length;
+  return keep.length + chosen.length;
 }
 
 export type GoldenRow = {

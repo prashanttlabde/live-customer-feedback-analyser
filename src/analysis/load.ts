@@ -56,6 +56,7 @@ export async function loadClassified(
         eq(classifications.themesVersion, params.themesVersion),
         eq(classifications.model, params.model),
         eq(items.isDemo, false),
+        eq(items.inScopeIndia, true),
       ),
     );
   return rows;

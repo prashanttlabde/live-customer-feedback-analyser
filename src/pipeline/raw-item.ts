@@ -7,6 +7,8 @@ export const rawItemSchema = z.object({
   postedAt: z.date().nullable().default(null),
   externalId: z.string().nullable().default(null),
   publicUrl: z.string().nullable().default(null),
+  /** Market for this item when the source states it per row (for example a reviewer country). */
+  market: z.string().nullable().optional(),
 });
 
 export type RawItem = z.infer<typeof rawItemSchema>;

@@ -11,6 +11,10 @@ export type EvidenceInput = {
     access: string;
     voice: string;
     collected: number;
+    /** In scope for India. */
+    kept: number;
+    /** Stored but excluded as non-India. */
+    excluded: number;
     analysed: number;
     verbatim: boolean;
   }[];
@@ -46,6 +50,8 @@ const pct = (v: number | null) =>
 /** Markdown for the AI Evidence Log. Numbers come from the database; nothing here is written by a model. */
 export function evidenceMarkdown(e: EvidenceInput): string {
   const totalCollected = e.sources.reduce((s, r) => s + r.collected, 0);
+  const totalKept = e.sources.reduce((s, r) => s + r.kept, 0);
+  const totalExcluded = e.sources.reduce((s, r) => s + r.excluded, 0);
   const totalAnalysed = e.sources.reduce((s, r) => s + r.analysed, 0);
   const lines: string[] = [
     "# AI Evidence Log",
@@ -54,13 +60,13 @@ export function evidenceMarkdown(e: EvidenceInput): string {
     "",
     "## 1. Sources and volume analysed",
     "",
-    `Collected ${totalCollected} items; analysed (classified) ${totalAnalysed}. Items not analysed were collected but not classified because of free-tier model limits.`,
+    `Collected ${totalCollected} items; kept (India) ${totalKept}; excluded as non-India ${totalExcluded}; analysed (classified) ${totalAnalysed}. Non-India items are kept in the database but left out of classification, aggregates, rankings, downloads and the golden set. Kept items not analysed were not classified because of free-tier model limits.`,
     "",
-    "| Source | Type | Access | Voice | Verbatim text | Collected | Analysed |",
-    "|---|---|---|---|---|---|---|",
+    "| Source | Type | Access | Voice | Verbatim text | Collected | Kept (India) | Excluded (non-India) | Analysed |",
+    "|---|---|---|---|---|---|---|---|---|",
     ...e.sources.map(
       (s) =>
-        `| ${s.name} | ${s.type} | ${s.access} | ${s.voice} | ${s.verbatim ? "yes" : "no (summaries)"} | ${s.collected} | ${s.analysed} |`,
+        `| ${s.name} | ${s.type} | ${s.access} | ${s.voice} | ${s.verbatim ? "yes" : "no (summaries)"} | ${s.collected} | ${s.kept} | ${s.excluded} | ${s.analysed} |`,
     ),
     "",
     "## 2. Method versions",

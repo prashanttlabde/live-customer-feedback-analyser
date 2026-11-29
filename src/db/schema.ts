@@ -62,6 +62,8 @@ export const importBatches = pgTable("import_batches", {
   rowCount: integer("row_count").notNull().default(0),
   keptCount: integer("kept_count").notNull().default(0),
   notes: text("notes"),
+  /** Market stated for this batch (admin-set for manual imports). */
+  market: text("market"),
   isDemo: boolean("is_demo").notNull().default(false),
   createdAt: createdAt(),
 });
@@ -86,6 +88,12 @@ export const items = pgTable(
     dedupeHash: text("dedupe_hash").notNull(),
     language: text("language"),
     isDemo: boolean("is_demo").notNull().default(false),
+    /** IN, AE, SA, AU, SG, US, GB, other or unknown. */
+    market: text("market"),
+    /** `source` when stated by the source or batch, `heuristic` when detected from the text. */
+    marketMethod: text("market_method"),
+    /** True only when the market is IN, or unknown with no non-India signal in the text. */
+    inScopeIndia: boolean("in_scope_india").notNull().default(true),
     tsv: tsvector("tsv").generatedAlwaysAs(
       (): SQL => sql`to_tsvector('simple', "text")`,
     ),
@@ -95,6 +103,7 @@ export const items = pgTable(
     index("items_source_idx").on(t.sourceId),
     index("items_voice_demo_idx").on(t.voice, t.isDemo),
     index("items_posted_at_idx").on(t.postedAt),
+    index("items_in_scope_idx").on(t.inScopeIndia),
     index("items_tsv_idx").using("gin", t.tsv),
   ],
 );

@@ -12,6 +12,7 @@ import {
 import { themeStats } from "@/analysis/aggregate";
 import { loadClassified } from "@/analysis/load";
 import { DEFAULT_POPULATION, inPopulation } from "@/analysis/types";
+import { classificationsDataset, itemsDataset } from "@/export/datasets";
 import { GOLDEN_SIZE, isRevealed } from "@/evidence/golden";
 import { GOLDEN_SEED } from "@/evidence/service";
 import { containsPii } from "@/lib/pii";
@@ -320,6 +321,49 @@ export async function runAllChecks(
           "Company-voice items are excluded from customer prevalence",
           true,
           { classified: companyClassified, inPopulation: companyInPop },
+        ),
+  );
+
+  // 11. No non-India items in published results (answers, analysis population, downloads, golden set).
+  const outRows = await db
+    .select({ id: items.id })
+    .from(items)
+    .where(eq(items.inScopeIndia, false));
+  const outOfScope = new Set(outRows.map((r) => r.id));
+  const inAnswers = answerRows
+    .flatMap((a) =>
+      ((a.answerJson as { quotes?: { itemId: string }[] }).quotes ?? []).map(
+        (q) => q.itemId,
+      ),
+    )
+    .filter((id) => outOfScope.has(id));
+  const inAnalysis = data.filter((d) => outOfScope.has(d.itemId));
+  const published = { ...run, status: "draft" as const };
+  const inItemsDownload = (await itemsDataset(db, published)).filter((r) =>
+    outOfScope.has(String(r.item_id)),
+  );
+  const inClassDownload = (await classificationsDataset(db, published)).filter(
+    (r) => outOfScope.has(String(r.item_id)),
+  );
+  const inGolden = gold.filter((g) => outOfScope.has(g.itemId));
+  const leaks = {
+    answers: inAnswers.length,
+    analysisPopulation: inAnalysis.length,
+    itemsDownload: inItemsDownload.length,
+    classificationsDownload: inClassDownload.length,
+    goldenSet: inGolden.length,
+  };
+  const leaked = Object.values(leaks).reduce((a, b) => a + b, 0);
+  results.push(
+    leaked === 0
+      ? pass("no_non_india", "No non-India items in published results", true, {
+          excludedItemsInDatabase: outOfScope.size,
+        })
+      : fail(
+          "no_non_india",
+          "No non-India items in published results",
+          true,
+          leaks,
         ),
   );
 

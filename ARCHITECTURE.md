@@ -53,7 +53,7 @@ Each step is a pure function in `src/pipeline/<step>.ts` with a CLI wrapper in `
 All tables have `id` (uuid/bigserial) and `created_at` unless stated.
 - `sources`: type, name, url_or_id, access_method, access_note, status, `allow_raw_text_download` bool default false.
 - `import_batches`: source_id, method (api|csv|paste|doc), file_name, row_count, kept_count, notes.
-- `items`: source_id, batch_id, external_id, public_url, text, rating smallint null, posted_at, voice (customer|company), collected_at, dedupe_hash unique, language, is_demo, `tsv` generated tsvector. Indexes: unique(dedupe_hash), (source_id), (voice, is_demo), (posted_at), GIN(tsv).
+- `items`: market, market_method, in_scope_india (India scope filter; indexed), source_id, batch_id, external_id, public_url, text, rating smallint null, posted_at, voice (customer|company), collected_at, dedupe_hash unique, language, is_demo, `tsv` generated tsvector. Indexes: unique(dedupe_hash), (source_id), (voice, is_demo), (posted_at), GIN(tsv).
 - `themes`: version, code, label, description, status (active|candidate|rejected), is_out_of_bounds bool.
 - `classifications`: item_id, run_id, prompt_version, themes_version, model, raw_json jsonb, validated columns for each schema field (category, journey_stage, repeat_signal, themes text[], alternatives_used text[], sentiment, confidence, evidence_quote, …), classified_at. Unique(item_id, prompt_version, themes_version, model). Indexes on category, repeat_signal, city, household_type, discovery_channel, GIN(themes).
 - `classification_failures`: item_id, prompt_version, error, attempts, last_attempt_at.
@@ -67,6 +67,9 @@ All tables have `id` (uuid/bigserial) and `created_at` unless stated.
 - `reference_facts`: key, value, citation, url.
 - `api_usage`: ts, purpose (classify|synth|journey|ask|classify_sandbox), model, requests, prompt_tokens, completion_tokens, status.
 - `rate_limits`: key (e.g. `ask:<ip-hash>:<hour>` or `daily_tokens:<date>`), count/tokens, window_start. **Only table the viewer role may write.** IPs stored hashed with a server secret salt.
+
+## 5b. Market scope
+`src/lib/market.ts` resolves the market at import (`resolveMarket`): source or batch market first, then a text heuristic. `scripts/backfill-market.ts` assigned markets to items collected earlier (reviewer countries recovered from the original CSVs, then source labels, then the heuristic). Every analysis path filters `in_scope_india`; check 11 enforces it before publishing.
 
 ## 6. Journey module isolation
 - Own migration file `drizzle/journey_*.sql`; tables `journey_runs` (status draft|approved, prompt version, model, scope filter, config, created/approved) and `journey_tags` (item_id, journey_run_id, primary_step, secondary_steps text[], experience, user_stage_hint, sentiment, evidence_quote, evidence_quote_en, confidence, reasoning). No FKs from main tables into journey tables; journey tables hold FKs to `items` only.

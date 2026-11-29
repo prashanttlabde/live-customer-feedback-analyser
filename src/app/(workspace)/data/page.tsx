@@ -48,6 +48,7 @@ export default async function DataPage({
     sql`c.themes_version = ${run.themesVersion}`,
     sql`c.model = ${run.model}`,
     sql`not i.is_demo`,
+    sql`i.in_scope_india`,
     sql`i.voice = 'customer'`,
   ];
   if (params.source) conditions.push(sql`s.name = ${params.source}`);
@@ -77,7 +78,7 @@ export default async function DataPage({
     db.execute(sql`
       select array_agg(distinct s.name) as sources, array_agg(distinct c.category) as categories, array_agg(distinct c.repeat_signal) as signals
       from classifications c join items i on i.id = c.item_id join sources s on s.id = i.source_id
-      where c.prompt_version = ${run.promptVersion} and c.themes_version = ${run.themesVersion} and c.model = ${run.model} and not i.is_demo and i.voice = 'customer'`),
+      where c.prompt_version = ${run.promptVersion} and c.themes_version = ${run.themesVersion} and c.model = ${run.model} and not i.is_demo and i.in_scope_india and i.voice = 'customer'`),
     collectionStats(db),
   ]);
   const count = Number(total.rows[0]?.n ?? 0);
@@ -117,18 +118,49 @@ export default async function DataPage({
           Collection stats
         </h2>
         <div className="rounded-3xl border border-line bg-surface p-5 text-sm">
-          <p className="mb-2 font-medium">Items per source</p>
-          <ul className="space-y-1 text-muted">
-            {stats.perSource.map((r) => (
-              <li
-                key={`${r.source}-${r.voice}`}
-                className="flex justify-between gap-3"
-              >
-                <span>{r.source}</span>
-                <span className="text-text">{r.items}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="mb-1 font-medium">Items per source</p>
+          <p className="mb-2 text-xs text-muted">
+            Collected {stats.totals.collected} · kept (India){" "}
+            {stats.totals.kept} · excluded as non-India {stats.totals.excluded}.
+            Excluded items stay in the database but are left out of analysis,
+            rankings and downloads.
+          </p>
+          <table className="w-full text-left text-xs">
+            <caption className="sr-only">
+              Items collected, kept and excluded per source
+            </caption>
+            <thead className="text-muted">
+              <tr>
+                <th scope="col" className="py-1">
+                  Source
+                </th>
+                <th scope="col" className="text-right">
+                  Collected
+                </th>
+                <th scope="col" className="text-right">
+                  Kept (India)
+                </th>
+                <th scope="col" className="text-right">
+                  Excluded
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {stats.perSource.map((r) => (
+                <tr
+                  key={`${r.source}-${r.voice}`}
+                  className="border-t border-line"
+                >
+                  <th scope="row" className="py-1 font-normal text-muted">
+                    {r.source}
+                  </th>
+                  <td className="text-right text-text">{r.collected}</td>
+                  <td className="text-right text-text">{r.kept}</td>
+                  <td className="text-right text-text">{r.excluded}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
         <div className="rounded-3xl border border-line bg-surface p-5 text-sm">
           <p className="mb-2 font-medium">Items per rating band</p>

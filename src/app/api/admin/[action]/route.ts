@@ -74,6 +74,8 @@ async function handleImport(request: Request): Promise<Response> {
       voice: kind === "doc" ? "company" : "customer",
       method: kind === "csv" ? "csv" : kind === "doc" ? "doc" : "paste",
       fileName: file instanceof File ? file.name : undefined,
+      // Admin-set market for this batch; falls back to the source label.
+      market: String(form.get("market") ?? "").trim() || source.name,
       raw: parsed.items,
       skippedRows: parsed.skippedRows,
     });

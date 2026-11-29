@@ -109,6 +109,8 @@ describe("evidenceMarkdown", () => {
         access: "public_feed",
         voice: "customer",
         collected: 406,
+        kept: 400,
+        excluded: 6,
         analysed: 130,
         verbatim: true,
       },
@@ -154,7 +156,9 @@ describe("evidenceMarkdown", () => {
     ]) {
       expect(md).toContain(heading);
     }
-    expect(md).toContain("Collected 406 items; analysed (classified) 130");
+    expect(md).toContain(
+      "Collected 406 items; kept (India) 400; excluded as non-India 6; analysed (classified) 130",
+    );
     expect(md).toContain("| Category (exact) | 90% |");
     expect(md).toContain("Model ignored support complaint");
     expect(md).toContain("Was a redo");

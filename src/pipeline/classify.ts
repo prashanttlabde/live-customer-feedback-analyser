@@ -80,6 +80,7 @@ export async function selectPending(
       and(
         eq(items.voice, "customer"),
         eq(items.isDemo, false),
+        eq(items.inScopeIndia, true),
         notInArray(items.id, done),
         notInArray(items.id, exhausted),
       ),
@@ -112,6 +113,7 @@ async function countDone(
     .where(
       and(
         eq(sources.name, source),
+        eq(items.inScopeIndia, true),
         eq(classifications.promptVersion, PROMPT_VERSION),
         eq(classifications.themesVersion, params.themesVersion),
         eq(classifications.model, params.model),

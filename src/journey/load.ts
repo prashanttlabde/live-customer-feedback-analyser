@@ -92,6 +92,7 @@ export const loadJourney = cache(async (): Promise<JourneyData> => {
           and(
             eq(journeyTags.journeyRunId, run.id),
             eq(items.isDemo, false),
+            eq(items.inScopeIndia, true),
             eq(items.voice, "customer"),
           ),
         ),

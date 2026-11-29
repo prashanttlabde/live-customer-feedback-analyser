@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { importBatches, items, sources } from "@/db/schema";
+import { resolveMarket } from "@/lib/market";
 import { cleanText, type Voice } from "./clean";
 import type { RawItem } from "./raw-item";
 
@@ -11,6 +12,8 @@ export type IngestSummary = {
   received: number;
   kept: number;
   dropped: { empty: number; too_short: number; duplicate: number };
+  /** Items stored but out of scope (non-India); kept in the database, excluded from analysis. */
+  outOfScope: number;
 };
 
 export async function findSourceByName(db: Db, name: string) {
@@ -33,6 +36,8 @@ export async function ingestItems(
     voice: Voice;
     method: IngestMethod;
     fileName?: string;
+    /** Market stated for the whole batch (country code or source label). Per-item `market` overrides it. */
+    market?: string | null;
     raw: RawItem[];
     skippedRows?: number;
   },
@@ -51,6 +56,7 @@ export async function ingestItems(
       sourceId: params.sourceId,
       method: params.method,
       fileName: params.fileName ?? null,
+      market: params.market ?? null,
     })
     .returning({ id: importBatches.id });
 
@@ -66,6 +72,10 @@ export async function ingestItems(
       continue;
     }
     seen.add(dedupeHash);
+    const scope = resolveMarket({
+      sourceMarket: raw.market ?? params.market,
+      text,
+    });
     rows.push({
       sourceId: params.sourceId,
       batchId: batch.id,
@@ -77,6 +87,9 @@ export async function ingestItems(
       voice: params.voice,
       dedupeHash,
       language,
+      market: scope.market,
+      marketMethod: scope.method,
+      inScopeIndia: scope.inScopeIndia,
     });
   }
 
@@ -101,7 +114,13 @@ export async function ingestItems(
     })
     .where(eq(importBatches.id, batch.id));
 
-  return { batchId: batch.id, received: params.raw.length, kept, dropped };
+  return {
+    batchId: batch.id,
+    received: params.raw.length,
+    kept,
+    dropped,
+    outOfScope: rows.filter((r) => r.inScopeIndia === false).length,
+  };
 }
 
 export async function addSource(

@@ -48,7 +48,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `feat(db): schema, mode guard, health route and read-only role`
 - **GATE:** human confirms Vercel URL loads and health shows DB connected.
 
-## Stage 4: Ingestion
+## Stage 4: Ingestion (market scope added 2026-11-30: drizzle/0003_market_scope.sql, src/lib/market.ts, pnpm db:backfill-market; blocking check 11 added to Stage 9)
 - **Objective:** items collected, scrubbed, deduped, with stats.
 - **Tasks:** source registry CRUD (admin); verify each connector's docs/ToS (Play via `google-play-scraper` newest-first, Apple RSS newest-first, YouTube `order=time`; Reddit is manual paste/CSV only), build only verified ones, else CSV; CSV upload and paste import with column mapping; document ingest (text/PDF text; split by paragraph/Q&A) tagged `voice=company`; PII scrub module; dedupe; cleaning (normalise, language tag, drop < 5 words); collection stats; admin UI and CLI (`pipeline:collect`, `pipeline:import`, `pipeline:clean`).
 - **Files touched:** `src/pipeline/{collect,import,clean}.ts`, `src/lib/pii.ts`, `src/connectors/**`, `scripts/**`, admin pages, tests.

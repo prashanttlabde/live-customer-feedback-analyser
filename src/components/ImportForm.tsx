@@ -74,6 +74,21 @@ export function ImportForm({ sourceNames, tokenRequired }: Props) {
         <span className="mb-1 block text-muted">or paste text</span>
         <textarea name="text" rows={6} className={field} />
       </label>
+      <label className="block text-sm">
+        <span className="mb-1 block text-muted">
+          Market of this batch (optional)
+        </span>
+        <select name="market" defaultValue="" className={field}>
+          <option value="">
+            Use the source label, then detect from the text
+          </option>
+          <option value="IN">India (IN)</option>
+          <option value="AE">UAE (AE)</option>
+          <option value="SA">Saudi Arabia (SA)</option>
+          <option value="AU">Australia (AU)</option>
+          <option value="other">Other market (excluded)</option>
+        </select>
+      </label>
       {tokenRequired ? (
         <label className="block text-sm">
           <span className="mb-1 block text-muted">Admin token</span>

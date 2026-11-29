@@ -51,7 +51,13 @@ export async function itemsDataset(db: Db, run: VisibleRun): Promise<Row[]> {
       classifications,
       and(eq(classifications.itemId, items.id), sameRun(run)),
     )
-    .where(and(eq(items.isDemo, false), eq(sources.isDemo, false)));
+    .where(
+      and(
+        eq(items.isDemo, false),
+        eq(items.inScopeIndia, true),
+        eq(sources.isDemo, false),
+      ),
+    );
   return rows.map((r) => ({
     item_id: r.id,
     source: r.source,
@@ -81,7 +87,12 @@ export async function classificationsDataset(
     .innerJoin(items, eq(items.id, classifications.itemId))
     .innerJoin(sources, eq(sources.id, items.sourceId))
     .where(
-      and(sameRun(run), eq(items.isDemo, false), eq(items.voice, "customer")),
+      and(
+        sameRun(run),
+        eq(items.isDemo, false),
+        eq(items.inScopeIndia, true),
+        eq(items.voice, "customer"),
+      ),
     );
   return rows.map(({ c, source, publicUrl }) => ({
     item_id: c.itemId,
@@ -252,7 +263,7 @@ export async function configRows(db: Db): Promise<Row[]> {
 export const DATA_DICTIONARY = `# Data dictionary
 
 Every file is stamped in \`stamp.json\` with run id, date, prompt version and model. Counts are computed by code from the database.
-Demo data and personal information are never included. Third-party text is included only for sources flagged as allowed; otherwise only a quote of at most 20 words, the source name and the public link are provided.
+Demo data and personal information are never included. Only items in scope for India are included: items from other markets are kept in the database but excluded. Third-party text is included only for sources flagged as allowed; otherwise only a quote of at most 20 words, the source name and the public link are provided.
 
 ## items (collected items)
 - item_id: stable id. source, source_type: where the item came from. public_url: link to the public post, when one exists.

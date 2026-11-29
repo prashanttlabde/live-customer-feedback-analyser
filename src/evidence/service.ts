@@ -61,7 +61,9 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
   const perSource = await db.execute(sql`
     select s.name, s.type, s.access_method as access, i.voice::text as voice,
            count(*)::int as collected,
-           count(c.id) filter (where ${run ? sql`c.prompt_version = ${run.promptVersion} and c.themes_version = ${run.themesVersion} and c.model = ${run.model}` : sql`false`})::int as analysed
+           count(*) filter (where i.in_scope_india)::int as kept,
+           count(*) filter (where not i.in_scope_india)::int as excluded,
+           count(c.id) filter (where i.in_scope_india and ${run ? sql`c.prompt_version = ${run.promptVersion} and c.themes_version = ${run.themesVersion} and c.model = ${run.model}` : sql`false`})::int as analysed
     from items i
     join sources s on s.id = i.source_id
     left join classifications c on c.item_id = i.id
@@ -122,6 +124,8 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
       access: String(r.access),
       voice: String(r.voice),
       collected: Number(r.collected),
+      kept: Number(r.kept),
+      excluded: Number(r.excluded),
       analysed: Number(r.analysed),
       verbatim: !/summarised/i.test(String(r.name)),
     })),
