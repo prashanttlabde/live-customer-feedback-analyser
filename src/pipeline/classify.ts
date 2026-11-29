@@ -7,7 +7,11 @@ import {
   runs,
   sources,
 } from "@/db/schema";
-import { QuotaExhaustedError } from "@/lib/llm/types";
+import {
+  FatalLlmError,
+  QuotaExhaustedError,
+  TransientLlmError,
+} from "@/lib/llm/types";
 import type { LlmRunner } from "@/lib/llm/runner";
 import { seededShuffle } from "@/lib/random";
 import { themeListForPrompt, type ThemeFile } from "@/lib/themes";
@@ -406,6 +410,19 @@ export async function runClassification(
       if (error instanceof QuotaExhaustedError) {
         await pauseRun(db, config.runId, error.resumeAt);
         return { status: "paused", stored, failed, resumeAt: error.resumeAt };
+      }
+      if (
+        error instanceof TransientLlmError ||
+        error instanceof FatalLlmError
+      ) {
+        // A batch that keeps failing is logged per item and skipped; the run carries on.
+        for (const item of batch)
+          await recordFailure(db, item, `batch failed: ${error.message}`);
+        failed += batch.length;
+        onProgress(
+          `batch ${i / config.batchSize + 1}: FAILED (${error.name}), ${batch.length} items logged`,
+        );
+        continue;
       }
       throw error;
     }

@@ -104,6 +104,13 @@ export class GroqProvider implements LlmProvider {
       }
       throw new TransientLlmError(message, hintMs);
     }
+    if (
+      res.status === 400 &&
+      /output_parse_failed|failed_generation/i.test(bodyText)
+    ) {
+      // The model produced unparsable output; a retry usually succeeds.
+      throw new TransientLlmError("Model output could not be parsed", null);
+    }
     if (res.status >= 500)
       throw new TransientLlmError(`HTTP ${res.status}: ${message}`, null);
     throw new FatalLlmError(`HTTP ${res.status}: ${message}`);

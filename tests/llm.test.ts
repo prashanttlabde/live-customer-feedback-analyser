@@ -177,3 +177,17 @@ describe("Limiter", () => {
     expect(clock.time - before).toBeGreaterThanOrEqual(59_000);
   });
 });
+
+describe("output_parse_failed", () => {
+  it("is treated as a retryable error, not a fatal one", async () => {
+    const p = new GroqProvider("k", (async () =>
+      jsonResponse(400, {
+        error: {
+          code: "output_parse_failed",
+          message: "Parsing failed",
+          failed_generation: "...",
+        },
+      })) as unknown as typeof fetch);
+    await expect(p.complete(request)).rejects.toBeInstanceOf(TransientLlmError);
+  });
+});
