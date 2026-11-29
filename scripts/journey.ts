@@ -39,7 +39,8 @@ async function main() {
   const db = createDb(requireEnv("DATABASE_URL_ADMIN"));
   const main = await getVisibleRun(db, "admin");
   if (!main) throw new Error("The main classification must run first.");
-  const model = requireModel("LLM_MODEL_CLASSIFY");
+  const model =
+    process.env.LLM_MODEL_JOURNEY?.trim() || requireModel("LLM_MODEL_CLASSIFY");
   const scope: JourneyScope = {
     source: values.source,
     band: values.band,

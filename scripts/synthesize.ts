@@ -45,6 +45,12 @@ async function main() {
     data,
     minN: Number.parseInt(process.env.MIN_N_FOR_CUTS ?? "15", 10),
   });
+  await db
+    .update(runs)
+    .set({
+      models: { ...(run.models as Record<string, string>), synth: model },
+    })
+    .where(eq(runs.id, run.id));
   console.log(
     `Synthesised 8 draft answers for run ${run.id} from ${data.length} classified items.`,
   );

@@ -346,8 +346,11 @@ export function buildFactPack(
 }
 
 export function factPackText(pack: FactPack): string {
+  // Small shares keep one decimal so that 1 of 214 reads as 0.5%, never as 0%.
   const pct = (v: number | null) =>
-    v === null ? "insufficient data" : `${(v * 100).toFixed(0)}%`;
+    v === null
+      ? "insufficient data"
+      : `${(v * 100).toFixed(v > 0 && v < 0.1 ? 1 : 0)}%`;
   const lines = pack.stats.map((s) =>
     s.share === null
       ? `${s.label}: insufficient data (n=${s.n})`

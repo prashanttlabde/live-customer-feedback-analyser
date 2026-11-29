@@ -24,7 +24,10 @@ const JSON_SCHEMA = {
 const SYSTEM =
   "You summarise research findings about customers of Indian home-service apps. Use ONLY the fact lines provided. " +
   "Write at most 130 words in plain English. Do not use any number that is not in the fact lines. " +
-  "Do not invent quotes. Do not claim causes the facts do not show. Say 'insufficient data' where the facts do. Return JSON only.";
+  "Call the units 'items' or 'posts', never 'respondents', 'participants' or 'customers surveyed'. " +
+  "Never say 'none', 'no items' or 'no one' about a measure unless its fact line says 0. If several measures are listed, mention every one whose count is above 0 (for example '1 of 214 items') and say 'none' only for those at 0. " +
+  "Say 'insufficient data' only for a measure whose fact line says insufficient data; otherwise report the figures you are given. " +
+  "Do not invent quotes. Do not claim causes the facts do not show. Return JSON only.";
 
 /** Prose is checked against the fact pack; if it adds numbers, code writes a plain summary instead. */
 export function composeFromFacts(pack: FactPack): string {

@@ -123,3 +123,29 @@ describe("buildFactPack", () => {
       expect(buildFactPack(q, data, themes, 15).questionNo).toBe(q);
   });
 });
+
+describe("factPackText share formatting", () => {
+  it("never rounds a non-zero small share down to 0%", () => {
+    const pack = {
+      questionNo: 5,
+      stats: [
+        {
+          label: "Alternative mentioned: local_provider",
+          k: 1,
+          n: 214,
+          share: 1 / 214,
+          low: 0.0008,
+          high: 0.026,
+        },
+      ],
+      extra: [],
+      quotes: [],
+      limitations: [],
+      confidence: "low" as const,
+      relevantN: 1,
+    };
+    const text = factPackText(pack);
+    expect(text).toContain("1 of 214 items = 0.5%");
+    expect(text).not.toContain("= 0%");
+  });
+});

@@ -82,7 +82,20 @@ export async function ensureJourneyRun(
     .from(journeyRuns)
     .where(eq(journeyRuns.status, "draft"))
     .limit(1);
-  if (existing) return existing.id;
+  if (existing) {
+    // An untouched draft takes the model chosen now, so the run always records the model that tagged it.
+    const [tagged] = await db
+      .select({ id: journeyTags.id })
+      .from(journeyTags)
+      .where(eq(journeyTags.journeyRunId, existing.id))
+      .limit(1);
+    if (!tagged)
+      await db
+        .update(journeyRuns)
+        .set({ model, scope })
+        .where(eq(journeyRuns.id, existing.id));
+    return existing.id;
+  }
   const [created] = await db
     .insert(journeyRuns)
     .values({ promptVersion: JOURNEY_VERSION, model, scope })
