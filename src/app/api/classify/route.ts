@@ -10,6 +10,7 @@ import {
   pgCounterStore,
   recordTokens,
 } from "@/lib/ratelimit";
+import { serverErrorCode } from "@/lib/server-error";
 import { TimeoutError, withTimeout } from "@/lib/with-timeout";
 import {
   classifySandboxText,
@@ -113,7 +114,11 @@ export async function POST(request: Request): Promise<Response> {
       }),
     );
     return Response.json(
-      { error: "server_error", message: "Something went wrong." },
+      {
+        error: "server_error",
+        message: "Something went wrong.",
+        code: serverErrorCode(error),
+      },
       { status: 500 },
     );
   }

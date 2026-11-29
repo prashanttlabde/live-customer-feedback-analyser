@@ -13,6 +13,7 @@ import {
   recordTokens,
 } from "@/lib/ratelimit";
 import { getVisibleRun } from "@/lib/visible-run";
+import { serverErrorCode } from "@/lib/server-error";
 import { TimeoutError, withTimeout } from "@/lib/with-timeout";
 import { answerQuestion, queryTerms, retrieveEvidence } from "@/pipeline/ask";
 
@@ -104,7 +105,11 @@ export async function POST(request: Request): Promise<Response> {
       }),
     );
     return Response.json(
-      { error: "server_error", message: "Something went wrong." },
+      {
+        error: "server_error",
+        message: "Something went wrong.",
+        code: serverErrorCode(error),
+      },
       { status: 500 },
     );
   }
