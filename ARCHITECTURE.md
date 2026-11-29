@@ -99,16 +99,16 @@ Nothing below is verified yet. Method and status are my initial proposal; each g
 |---|---|---|---|---|
 | Google Play reviews (IN, en) | `google-play-scraper` npm package, sort NEWEST, `country=in`, `lang=en`; CSV fallback | None / free | **VERIFIED live 2026-11-29** with google-play-scraper 10.1.4 (newest-first, paginated). Play ToS wording not read; user accepted the risk | Play ToS wording; `npm view google-play-scraper`; confirm `reviews()` sort option |
 | Apple App Store reviews | Public RSS/JSON feed `https://itunes.apple.com/in/rss/customerreviews/page={n}/id={appId}/sortby=mostrecent/json` (≤ 50/page, ≤ 10 pages ≈ 500 newest per app) | None / free | **VERIFIED live 2026-11-29** (HTTP 200, 50 reviews/page, pages 1-10, page 11 returns 400; newest review dated the previous day). Apple ToS not read | Test live with a real app id; re-pull periodically to accumulate newer reviews |
-| YouTube comments | Official Data API v3 `commentThreads.list`, `order=time` for newest, for supplied video IDs | Free Google Cloud API key; 10,000 units/day default, 1 unit per list call | Connector built and unit-tested; **live call failed 2026-11-29: "API Key not found"** (key needs re-checking) | Google pricing/ToS pages |
+| YouTube comments | Official Data API v3 `commentThreads.list`, `order=time` | Free Google Cloud API key; 10,000 units/day default, 1 unit per page | **VERIFIED live 2026-11-29** with a working key (about 1,260 comments collected) | Google ToS on storing comments not read |
 | Reddit | **Manual paste/CSV only** (no free official API path; no scraping). Admin copies public posts/comments from chosen subreddits | None | Manual (decision 2026-11-29) | Reddit terms before enabling raw-text download |
 | Trustpilot | Manual CSV/paste | None | Manual (by design) | Brief forbids automation; check redistribution before enabling raw download |
 | Consumer complaint forums | Manual CSV/paste | None | Manual (by design) | Per-site terms |
 | Social media (X, Facebook, Instagram, etc.) | Manual paste of public posts | None | Manual (by design) | Per-platform terms |
 | Quora / blogs | Manual paste | None | Manual (by design) | Per-site terms |
 | Shareholder letters, earnings-call transcripts | Document ingest (upload text/PDF text) | None | Manual (by design) | Source is public IR page; keep link; `voice=company` |
-| Groq API (LLM) | OpenAI-compatible chat completions or SDK | Key / free tier | NEEDS VERIFICATION | Current models with `json_schema` support, free-tier RPM/RPD/TPM/TPD, SDK package name |
-| Neon | Serverless driver | Free plan | NEEDS VERIFICATION | Driver package name/version, role creation, connection pooling, free limits |
-| Vercel | Hobby deploy | Free | NEEDS VERIFICATION | Function max duration on Hobby (Ask/Classify timeouts), env var handling, commercial-use clause (student project) |
+| Groq API (LLM) | OpenAI-compatible chat completions via `fetch`, `json_schema` strict output | Free key | **VERIFIED live 2026-11-29**: `openai/gpt-oss-120b` supports strict structured output; limits from response headers and docs: 1,000 requests/day, 8,000 tokens/minute, about 200,000 tokens/day | Limits can change; re-read the account limits page |
+| Neon | `@neondatabase/serverless` + Drizzle (neon-http) | Free plan | **VERIFIED**: migrations applied, read-only role created and tested | Free-plan limits not checked |
+| Vercel | Hobby deploy from GitHub | Free | **VERIFIED**: production live, env vars set, function default duration 300 s with fluid compute (Vercel docs) | Commercial-use clause not relevant to a student project |
 | Drizzle | ORM + kit | n/a | NEEDS VERIFICATION | Neon-serverless adapter usage, generated tsvector columns, current versions |
 
 Rule: the LLM only analyses stored text; it never browses.
