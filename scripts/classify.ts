@@ -26,18 +26,18 @@ const { values } = parseArgs({
     wait: { type: "boolean", default: false },
     limit: { type: "string" },
     batch: { type: "string", default: "6" },
-    cap: { type: "string", default: "150" },
+    cap: { type: "string", default: "130" },
     seed: { type: "string", default: "20261130" },
   },
 });
 
 /** Analysis plan: how many items per source to classify (rest stay collected but unanalysed). */
 const CAPS: Record<string, number> = {
-  "YouTube comments: Urban Company and home-service videos (IN)": 120,
+  "YouTube comments: Urban Company and home-service videos (IN)": 90,
   "Trustpilot: Urban Company (India reviewers)": 1000,
   "Trustpilot: Urban Company (other markets, excl. Australia)": 1000,
-  "Reddit (summarised, not verbatim)": 1000,
-  "Trustpilot (summarised, not verbatim)": 1000,
+  "Reddit (summarised, not verbatim)": 80,
+  "Trustpilot (summarised, not verbatim)": 20,
   "X (summarised, not verbatim)": 1000,
   "YouTube (summarised, not verbatim)": 1000,
 };

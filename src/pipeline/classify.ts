@@ -24,7 +24,7 @@ export const PROMPT_VERSION = "classify.v1";
 export const MAX_ITEM_CHARS = 1200;
 const MAX_FAILED_ATTEMPTS = 3;
 /** Measured on real runs: completion size dominates because reasoning tokens count. */
-export const DEFAULT_TOKENS_PER_ITEM = 600;
+export const DEFAULT_TOKENS_PER_ITEM = 870;
 
 export type PendingItem = { id: string; source: string; text: string };
 
@@ -265,6 +265,14 @@ async function store(
       confidence: value.confidence,
     })
     .onConflictDoNothing();
+  await db
+    .delete(classificationFailures)
+    .where(
+      and(
+        eq(classificationFailures.itemId, item.id),
+        eq(classificationFailures.promptVersion, PROMPT_VERSION),
+      ),
+    );
 }
 
 async function recordFailure(db: Db, item: PendingItem, error: string) {
