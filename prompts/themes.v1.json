@@ -1,0 +1,108 @@
+{
+  "version": "v1",
+  "derivedFrom": "Brief hypotheses T01-T16, revised after the open-coding pilot (113 items, 168 distinct codes, seed 20261130). Changes: T17 added (28 of 113 pilot items were off-topic); T11 widened to honesty and trust (scam claims, rating pressure); T01 includes damage and missing materials; T10 includes warranty and redo handling.",
+  "themes": [
+    {
+      "code": "T01",
+      "label": "Service outcome and quality",
+      "description": "Quality of the work itself: cleaning, repair, finish, thoroughness, incomplete or poor work, damage caused, missing tools or materials.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T02",
+      "label": "Professional conduct, punctuality, cancellation",
+      "description": "Professional late, no-show, rude, unprofessional, last-minute cancellation or rescheduling, unskilled.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T03",
+      "label": "Support and resolution access",
+      "description": "Difficulty reaching or getting help from support, no contact number, unresolved complaints, refund requests ignored, scripted or unhelpful agents.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T04",
+      "label": "Pricing or add-on surprise",
+      "description": "Price too high, hidden or extra charges, upfront payment, unauthorised charges. Evidence only: fixing it needs a pricing lever we cannot use.",
+      "outOfBounds": true
+    },
+    {
+      "code": "T05",
+      "label": "Need recognition and timing",
+      "description": "How or when the customer realises a service is needed, not knowing when to rebook, urgency, service frequency questions.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T06",
+      "label": "Awareness of other Urban Company services",
+      "description": "Did not know Urban Company offers a service, asks whether it covers something, suggests new services.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T07",
+      "label": "Same-professional continuity",
+      "description": "Wanting the same professional again, unable to rebook them, reassignment, trust built with one person.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T08",
+      "label": "Leakage to direct contact and local options",
+      "description": "Contacting the professional directly, using a local provider, neighbours, family, WhatsApp groups, or personal workers instead of the app.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T09",
+      "label": "Rebooking friction",
+      "description": "Slots, location or availability problems, re-entering details, app flow, slow selection, rebook feature frustration.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T10",
+      "label": "Post-service follow-up and aftercare",
+      "description": "What happens after the service: warranty, redo requests, follow-up, aftercare advice, claims denied.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T11",
+      "label": "Trust, safety, privacy and honesty",
+      "description": "Scam or fraud claims, theft or safety worries, privacy, dishonest advertising, rating pressure, lack of transparency, evidence of work.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T12",
+      "label": "Alternatives and competitors",
+      "description": "Comparing with or switching to other apps or brands (for example Snabbit, Pronto, Yes Madam), DIY, cheaper options.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T13",
+      "label": "Household and family decision dynamics",
+      "description": "Decisions by family members, landlords, elders, shared or PG households, gender preferences of household.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T14",
+      "label": "Naturally low frequency",
+      "description": "The service is simply not needed often, or no need has arisen since.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T15",
+      "label": "Loyalty drivers",
+      "description": "Why they came back or would: reliable quality, trained staff, convenience, on-time work, trust.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T16",
+      "label": "Other (relevant but fits no theme)",
+      "description": "About a home-service experience but fits none of the other themes.",
+      "outOfBounds": false
+    },
+    {
+      "code": "T17",
+      "label": "Off-topic or no experience described",
+      "description": "Not about a home-service experience: jokes, spam, generic praise or chatter, company marketing, unrelated content.",
+      "outOfBounds": false
+    }
+  ]
+}

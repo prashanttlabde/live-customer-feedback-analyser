@@ -181,18 +181,27 @@ export const classifications = pgTable(
   ],
 );
 
-export const classificationFailures = pgTable("classification_failures", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  itemId: uuid("item_id")
-    .notNull()
-    .references(() => items.id),
-  promptVersion: text("prompt_version").notNull(),
-  error: text("error").notNull(),
-  attempts: integer("attempts").notNull().default(1),
-  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const classificationFailures = pgTable(
+  "classification_failures",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => items.id),
+    promptVersion: text("prompt_version").notNull(),
+    error: text("error").notNull(),
+    attempts: integer("attempts").notNull().default(1),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("classification_failures_item_prompt_uq").on(
+      t.itemId,
+      t.promptVersion,
+    ),
+  ],
+);
 
 export const opportunityConfig = pgTable("opportunity_config", {
   id: uuid("id").primaryKey().defaultRandom(),

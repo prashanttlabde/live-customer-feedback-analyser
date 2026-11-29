@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "classification_failures_item_prompt_uq" ON "classification_failures" USING btree ("item_id","prompt_version");
