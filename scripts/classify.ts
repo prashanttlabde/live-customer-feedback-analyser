@@ -110,32 +110,43 @@ async function main() {
     "classify",
   );
   let remaining = pending;
+  let consecutiveErrors = 0;
   for (;;) {
-    const outcome = await runClassification(
-      db,
-      runner,
-      config,
-      remaining,
-      (m) => console.log(m),
-    );
-    console.log(JSON.stringify(outcome));
-    if (outcome.status === "complete") return;
-    if (!values.wait) {
-      console.log(
-        `Paused: daily quota used. Re-run after ${outcome.resumeAt?.toISOString() ?? "the quota resets"}; progress is saved.`,
+    try {
+      const outcome = await runClassification(
+        db,
+        runner,
+        config,
+        remaining,
+        (m) => console.log(m),
       );
-      return;
+      consecutiveErrors = 0;
+      console.log(JSON.stringify(outcome));
+      if (outcome.status === "complete") return;
+      if (!values.wait) {
+        console.log(
+          `Paused: daily quota used. Re-run after ${outcome.resumeAt?.toISOString() ?? "the quota resets"}; progress is saved.`,
+        );
+        return;
+      }
+      const ms = Math.max(
+        60_000,
+        (outcome.resumeAt?.getTime() ?? Date.now() + 3_600_000) -
+          Date.now() +
+          30_000,
+      );
+      console.log(
+        `Waiting ${Math.round(ms / 60000)} min for the quota to reset...`,
+      );
+      await sleep(ms);
+    } catch (error) {
+      consecutiveErrors += 1;
+      console.error(
+        `Run error (${consecutiveErrors}/5): ${error instanceof Error ? error.message.slice(0, 200) : error}`,
+      );
+      if (!values.wait || consecutiveErrors >= 5) throw error;
+      await sleep(60_000 * consecutiveErrors);
     }
-    const ms = Math.max(
-      60_000,
-      (outcome.resumeAt?.getTime() ?? Date.now() + 3_600_000) -
-        Date.now() +
-        30_000,
-    );
-    console.log(
-      `Waiting ${Math.round(ms / 60000)} min for the quota to reset...`,
-    );
-    await sleep(ms);
     remaining = await selectPending(db, {
       model,
       themesVersion: themes.version,
@@ -143,6 +154,7 @@ async function main() {
       defaultCap: Number.parseInt(values.cap, 10),
       seed,
     });
+    if (remaining.length === 0) return;
   }
 }
 

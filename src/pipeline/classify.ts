@@ -1,5 +1,6 @@
 import { and, eq, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
+import { withDbRetry } from "@/db/retry";
 import {
   classificationFailures,
   classifications,
@@ -281,6 +282,10 @@ async function store(
 }
 
 async function recordFailure(db: Db, item: PendingItem, error: string) {
+  await withDbRetry(() => recordFailureOnce(db, item, error));
+}
+
+async function recordFailureOnce(db: Db, item: PendingItem, error: string) {
   await db
     .insert(classificationFailures)
     .values({
@@ -381,7 +386,9 @@ export async function ensureRun(
 }
 
 export async function pauseRun(db: Db, runId: string, until: Date | null) {
-  await db.update(runs).set({ pausedUntil: until }).where(eq(runs.id, runId));
+  await withDbRetry(() =>
+    db.update(runs).set({ pausedUntil: until }).where(eq(runs.id, runId)),
+  );
 }
 
 export type ClassifyOutcome =
