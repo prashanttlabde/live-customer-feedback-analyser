@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createDb } from "@/db/client";
+import { withDbRetry } from "@/db/retry";
 import { themes as themesTable } from "@/db/schema";
 import {
   createLlmProvider,
@@ -113,6 +114,16 @@ async function main() {
   let consecutiveErrors = 0;
   for (;;) {
     try {
+      remaining = await withDbRetry(() =>
+        selectPending(db, {
+          model,
+          themesVersion: themes.version,
+          caps: CAPS,
+          defaultCap: Number.parseInt(values.cap, 10),
+          seed,
+        }),
+      );
+      if (remaining.length === 0) return;
       const outcome = await runClassification(
         db,
         runner,
@@ -147,14 +158,6 @@ async function main() {
       if (!values.wait || consecutiveErrors >= 5) throw error;
       await sleep(60_000 * consecutiveErrors);
     }
-    remaining = await selectPending(db, {
-      model,
-      themesVersion: themes.version,
-      caps: CAPS,
-      defaultCap: Number.parseInt(values.cap, 10),
-      seed,
-    });
-    if (remaining.length === 0) return;
   }
 }
 
