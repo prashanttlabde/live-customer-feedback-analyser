@@ -85,6 +85,8 @@ export type AskAnswer = {
   limitations: string;
   tokens: number;
   composedByCode: boolean;
+  /** Computed by code from how much evidence matched; retrieval-based answers are never rated high. */
+  confidence: "low" | "medium";
 };
 
 const answerSchema = z.object({
@@ -143,6 +145,7 @@ export async function answerQuestion(
       limitations: LIMITATIONS,
       tokens: 0,
       composedByCode: true,
+      confidence: "low",
     };
   }
   const facts = [
@@ -190,5 +193,6 @@ export async function answerQuestion(
     limitations: LIMITATIONS,
     tokens,
     composedByCode: !valid,
+    confidence: evidence.length >= 6 ? "medium" : "low",
   };
 }

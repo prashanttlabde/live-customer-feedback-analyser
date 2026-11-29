@@ -25,7 +25,7 @@ export async function collectionStats(db: Db): Promise<CollectionStats> {
     from items where not is_demo`);
   const batches = await db.execute(sql`
     select coalesce(sum(row_count),0)::int as received, coalesce(sum(kept_count),0)::int as kept
-    from import_batches where not is_demo`);
+    from import_batches where not is_demo and kept_count > 0`);
 
   const received = Number(batches.rows[0]?.received ?? 0);
   const kept = Number(batches.rows[0]?.kept ?? 0);

@@ -1,9 +1,21 @@
 import { Suspense } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { getRequestMode } from "@/lib/config";
+import { getRunSummary } from "@/lib/site-data";
 
 async function ModeSidebar() {
-  return <Sidebar mode={await getRequestMode()} />;
+  const mode = await getRequestMode();
+  const summary = await getRunSummary();
+  return (
+    <Sidebar
+      mode={mode}
+      health={{
+        healthy: summary.healthy,
+        runId: summary.run?.id ?? null,
+        items: summary.analysed,
+      }}
+    />
+  );
 }
 
 export default function WorkspaceLayout({
@@ -12,7 +24,8 @@ export default function WorkspaceLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-full flex-col lg:flex-row">
+    <div className="relative isolate flex min-h-full flex-col lg:flex-row">
+      <div aria-hidden="true" className="glow-app" />
       <Suspense fallback={<div className="lg:w-64" aria-hidden="true" />}>
         <ModeSidebar />
       </Suspense>

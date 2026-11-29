@@ -17,7 +17,8 @@ export const WORKSPACE_NAV: readonly NavItem[] = [
   },
   { href: "/journey", label: "Journey", title: "Journey" },
   { href: "/evidence", label: "Evidence", title: "Evidence" },
-  { href: "/data", label: "Data", title: "Data downloads" },
+  { href: "/data", label: "Data", title: "Data explorer" },
+  { href: "/downloads", label: "Download data", title: "Download data" },
   { href: "/checks", label: "Checks", title: "Checks" },
   { href: "/how-it-works", label: "How it works", title: "How it works" },
 ];

@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AppMode } from "@/lib/config";
 import { ADMIN_NAV, WORKSPACE_NAV, type NavItem } from "@/lib/nav";
 import { Brand } from "./Brand";
-import { MenuIcon } from "./icons";
+import { CloseIcon, MenuIcon } from "./icons";
 import { ModeBadge } from "./ModeBadge";
+
+export type EngineHealth = {
+  healthy: boolean;
+  runId: string | null;
+  items: number;
+};
 
 function NavLinks({
   items,
@@ -48,18 +54,38 @@ function NavLinks({
   );
 }
 
-export function Sidebar({ mode }: { mode: AppMode }) {
+export function Sidebar({
+  mode,
+  health,
+}: {
+  mode: AppMode;
+  health: EngineHealth;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
       <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
         <Brand />
         <button
+          ref={menuButton}
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="workspace-nav"
           className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-2 text-sm"
@@ -68,12 +94,29 @@ export function Sidebar({ mode }: { mode: AppMode }) {
           Menu
         </button>
       </div>
+      {open ? (
+        <div
+          aria-hidden="true"
+          onClick={close}
+          className="fixed inset-0 z-30 bg-black/60 lg:hidden"
+        />
+      ) : null}
       <aside
         id="workspace-nav"
-        className={`${open ? "block" : "hidden"} w-full shrink-0 border-b border-line bg-surface p-4 lg:block lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r`}
+        className={`fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-surface p-4 transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:max-w-none lg:translate-x-0 lg:shrink-0 ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
-        <div className="mb-6 hidden lg:block">
+        <div className="mb-6 flex items-center justify-between">
           <Brand />
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close menu"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-text lg:hidden"
+          >
+            <CloseIcon />
+          </button>
         </div>
         <div className="mb-6">
           <ModeBadge mode={mode} />
@@ -101,9 +144,18 @@ export function Sidebar({ mode }: { mode: AppMode }) {
           ) : null}
         </nav>
         <div className="mt-8 rounded-2xl border border-line bg-surface-2 p-4 text-sm">
-          <p className="font-medium text-text">Pipeline engine</p>
-          <p className="mt-1 text-muted">No run yet</p>
-          <p className="mt-1 text-xs text-muted">Run id: none · Items: 0</p>
+          <p className="font-medium text-text">
+            Pipeline engine:{" "}
+            <span
+              className={health.healthy ? "text-ok-text" : "text-danger-text"}
+            >
+              {health.healthy ? "Healthy" : "Needs attention"}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Run: {health.runId ? health.runId.slice(0, 8) : "none"} · Items:{" "}
+            {health.items}
+          </p>
         </div>
       </aside>
     </>

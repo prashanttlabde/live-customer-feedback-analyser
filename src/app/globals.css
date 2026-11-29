@@ -2,7 +2,7 @@
 
 :root {
   --bg: #0b0b0d;
-  --surface: #141418;
+  --surface: rgba(20, 20, 24, 0.72);
   --surface-2: #1f1f21;
   --text: #e8e8ea;
   --muted: #9a9aa0;
@@ -44,13 +44,38 @@ body {
   outline-offset: 2px;
 }
 
+/* Cards, sidebar and panels are semi-opaque so the glow shows through them. */
+.bg-surface {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Fixed, centred glow. Stays put while content scrolls. */
+.glow,
+.glow-app {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+}
+
 .glow {
   background: radial-gradient(
-    ellipse at 50% 60%,
+    ellipse at 50% 55%,
     rgba(40, 80, 220, 0.35),
-    transparent 60%
+    transparent 62%
   );
   animation: glow-pulse 9s ease-in-out infinite;
+}
+
+/* Slightly less intense than the landing glow so data stays readable. */
+.glow-app {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(40, 80, 220, 0.24),
+    transparent 64%
+  );
+  animation: glow-pulse 11s ease-in-out infinite;
 }
 
 @keyframes glow-pulse {
@@ -64,7 +89,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glow {
+  .glow,
+  .glow-app {
     animation: none;
   }
   * {

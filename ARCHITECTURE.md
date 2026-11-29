@@ -76,7 +76,7 @@ All tables have `id` (uuid/bigserial) and `created_at` unless stated.
 - Isolation test: in a test DB with journey tables dropped, main pages, checks, downloads and approval still pass.
 
 ## 7. API and route list
-Pages: `/`, `/overview`, `/insights`, `/opportunities`, `/answers`, `/bias-and-limits`, `/evidence`, `/data`, `/checks`, `/journey`, `/how-it-works`; admin only: `/admin/run`, `/admin/golden-set`, `/admin/approve`.
+Pages: `/` (single call to action), `/overview` (stat cards, top opportunities, Ask | Classify composer, Run pipeline card), `/insights`, `/opportunities`, `/answers`, `/bias-and-limits`, `/evidence`, `/data` (read-only explorer), `/downloads` (all files, dictionary, stamp), `/checks`, `/journey`, `/how-it-works`; admin only: `/admin/run`, `/admin/import`, `/admin/golden-set`, `/admin/approve`. The composer calls the existing `/api/ask` and `/api/classify`; `/api/ask` also returns a code-computed `confidence` field.
 API (viewer-safe): `POST /api/ask`, `POST /api/classify` (read-only DB plus `rate_limits` write; these are "POST but not mutating content"), `GET /api/downloads/[file]`, `GET /api/health`.
 API (admin only, guarded): `POST /api/admin/{collect,import,clean,classify,discover,aggregate,synthesize,checks,approve,journey,golden,corrections,config}`.
 Note: `/api/ask` and `/api/classify` are POST but allowed in viewer mode; the guard distinguishes "content-mutating" routes (403) from these two explicit allow-listed routes.

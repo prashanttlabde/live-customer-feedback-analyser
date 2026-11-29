@@ -28,7 +28,8 @@
     "pipeline:synthesize": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/synthesize.ts",
     "pipeline:evidence": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/evidence.ts",
     "pipeline:checks": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/checks.ts",
-    "pipeline:approve": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/checks.ts --approve"
+    "pipeline:approve": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/checks.ts --approve",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
@@ -40,6 +41,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

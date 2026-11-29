@@ -2,24 +2,35 @@
 
 import { useState } from "react";
 import { QUESTIONS } from "@/lib/nav";
+import {
+  AnswerCard,
+  ClassifyCard,
+  type AskResponse,
+  type ClassifyResponse,
+} from "./AnswerCard";
 import { CloseIcon, PlusIcon, QuestionIcon, SendIcon } from "./icons";
 
 type Mode = "ask" | "classify";
+type Result =
+  | { kind: "ask"; data: AskResponse }
+  | { kind: "classify"; data: ClassifyResponse }
+  | { kind: "error"; message: string };
 
 const PLACEHOLDER: Record<Mode, string> = {
   ask: "Ask the data about repeat bookings…",
   classify: "Paste a public review or comment (max 1,000 characters)…",
 };
-
 const MAX_CLASSIFY_CHARS = 1000;
+const MAX_ASK_CHARS = 300;
 const ROWS_PER_PAGE = 3;
 
-export function AskClassifyBox() {
+export function Composer() {
   const [mode, setMode] = useState<Mode>("ask");
   const [text, setText] = useState("");
   const [page, setPage] = useState(0);
   const [firstDismissed, setFirstDismissed] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
 
   const pageCount = Math.ceil(QUESTIONS.length / ROWS_PER_PAGE);
   const start = page * ROWS_PER_PAGE;
@@ -27,41 +38,70 @@ export function AskClassifyBox() {
     q,
     index: start + i,
   }));
+  const limit = mode === "classify" ? MAX_CLASSIFY_CHARS : MAX_ASK_CHARS;
 
-  const limit = mode === "classify" ? MAX_CLASSIFY_CHARS : 500;
-
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (text.trim().length === 0) return;
-    setNotice(
-      mode === "ask"
-        ? "Ask connects to approved data in a later build stage. No run has been published yet."
-        : "Classify connects to the classification pipeline in a later build stage. Nothing was sent or saved.",
-    );
-  }
-
-  function reset() {
-    setText("");
-    setNotice(null);
+    const value = text.trim();
+    if (!value || busy) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await fetch(mode === "ask" ? "/api/ask" : "/api/classify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(
+          mode === "ask" ? { question: value } : { text: value },
+        ),
+      });
+      const json = (await res.json().catch(() => ({}))) as Record<
+        string,
+        unknown
+      >;
+      if (!res.ok) {
+        setResult({
+          kind: "error",
+          message: String(
+            json.message ?? json.error ?? `Request failed (${res.status})`,
+          ),
+        });
+      } else {
+        setResult(
+          mode === "ask"
+            ? { kind: "ask", data: json as unknown as AskResponse }
+            : { kind: "classify", data: json as unknown as ClassifyResponse },
+        );
+      }
+    } catch {
+      setResult({
+        kind: "error",
+        message: "Could not reach the server. Please try again.",
+      });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <section aria-label="Ask or classify" className="mx-auto w-full max-w-3xl">
       <form onSubmit={submit}>
         <div className="flex items-center gap-2 rounded-full bg-surface-2 px-3 py-2 ring-1 ring-line focus-within:ring-2 focus-within:ring-accent-text">
           <button
             type="button"
-            onClick={reset}
+            onClick={() => {
+              setText("");
+              setResult(null);
+            }}
             aria-label="New question"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:text-text"
           >
             <PlusIcon />
           </button>
-          <label htmlFor="main-input" className="sr-only">
+          <label htmlFor="composer-input" className="sr-only">
             {mode === "ask" ? "Question" : "Text to classify"}
           </label>
           <input
-            id="main-input"
+            id="composer-input"
             value={text}
             maxLength={limit}
             onChange={(e) => setText(e.target.value)}
@@ -72,7 +112,7 @@ export function AskClassifyBox() {
           <button
             type="submit"
             aria-label={mode === "ask" ? "Ask" : "Classify"}
-            disabled={text.trim().length === 0}
+            disabled={busy || text.trim().length === 0}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-strong text-white disabled:opacity-40"
           >
             <SendIcon />
@@ -81,7 +121,7 @@ export function AskClassifyBox() {
         <div className="mt-2 flex items-center justify-between px-2 text-xs text-muted">
           <span>
             {mode === "classify"
-              ? "Do not paste personal information."
+              ? "Do not paste personal information. Nothing you paste is saved."
               : "Answers come only from approved, stored data."}
           </span>
           {mode === "classify" ? (
@@ -105,29 +145,32 @@ export function AskClassifyBox() {
             aria-checked={mode === m}
             onClick={() => {
               setMode(m);
-              setNotice(null);
+              setResult(null);
             }}
-            className={`rounded-full px-5 py-1.5 text-sm ${
-              mode === m
-                ? "bg-accent-strong text-white"
-                : "text-muted hover:text-text"
-            }`}
+            className={`rounded-full px-5 py-1.5 text-sm ${mode === m ? "bg-accent-strong text-white" : "text-muted hover:text-text"}`}
           >
             {m === "ask" ? "Ask" : "Classify"}
           </button>
         ))}
       </div>
 
-      {notice ? (
-        <p
-          role="status"
-          className="mt-6 rounded-3xl border border-line bg-surface p-5 text-sm text-muted"
-        >
-          {notice}
+      {busy ? (
+        <p role="status" className="mt-6 text-center text-sm text-muted">
+          Working…
         </p>
       ) : null}
+      {result?.kind === "error" ? (
+        <p
+          role="alert"
+          className="mt-6 rounded-3xl border border-line bg-surface p-5 text-sm text-danger-text"
+        >
+          {result.message}
+        </p>
+      ) : null}
+      {result?.kind === "ask" ? <AnswerCard data={result.data} /> : null}
+      {result?.kind === "classify" ? <ClassifyCard data={result.data} /> : null}
 
-      <ul className="mt-8 space-y-1">
+      <ul className="mt-6 space-y-1">
         {visible.map(({ q, index }) => {
           if (index === 0 && firstDismissed) return null;
           return (
@@ -137,7 +180,7 @@ export function AskClassifyBox() {
                 onClick={() => {
                   setMode("ask");
                   setText(q);
-                  setNotice(null);
+                  setResult(null);
                 }}
                 className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl px-3 py-3 text-left text-sm text-text hover:bg-surface-2"
               >
@@ -170,6 +213,6 @@ export function AskClassifyBox() {
           More questions
         </button>
       </div>
-    </div>
+    </section>
   );
 }

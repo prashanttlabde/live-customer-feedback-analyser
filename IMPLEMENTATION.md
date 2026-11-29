@@ -28,7 +28,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `chore: scaffold Next.js app with strict TypeScript and tooling`
 - **GATE:** none.
 
-## Stage 2: Design system, app shell, landing
+## Stage 2: Design system, app shell, landing (landing redesigned in the 2026-11-29 UI change: one call to action to /overview; the Ask | Classify composer now lives on /overview; /downloads added)
 - **Objective:** visual shell with correct empty/loading/error states.
 - **Tasks:** tokens (surfaces, text, accent, Okabe-Ito palette); glow background with reduced-motion handling; sidebar layout with mode badge from `APP_MODE`; all routes as static placeholders; landing (heading, pill input, Ask | Classify toggle, Q1-Q8 rows 3 at a time with dismissible first, Download pill, footer disclaimer); `/how-it-works` skeleton.
 - **Files touched:** `src/app/**`, `src/components/**`, `src/styles/tokens.css`, `tailwind` config.
@@ -119,7 +119,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `feat(data): downloadable CSV/JSON with dictionary and run stamp`
 - **GATE:** none.
 
-## Stage 11: Wire UI to data
+## Stage 11: Wire UI to data (Overview, /data explorer and /downloads done in the 2026-11-29 UI change; remaining pages still to wire)
 - **Objective:** all pages show real approved data.
 - **Tasks:** Overview, Insights (filters, ranking-rule line, charts, returners vs non-returners), Opportunities, Answers, Bias and limits, Evidence, Data, Checks, How it works (1920×1080, text ≥ 26 px, colour-blind-safe); loading/empty/error states; n on every chart; banners.
 - **Files touched:** `src/app/**`, `src/components/charts/**`.
@@ -131,7 +131,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 
 ## Stage 12: Testing and hardening
 - **Objective:** green CI, secure headers.
-- **Tasks:** unit tests complete; Playwright smoke (viewer rejects writes; Ask and Classify work with mock LLM); a11y pass; security headers; `pnpm audit`; GitHub Actions workflow (lint, typecheck, test, build).
+- **Tasks:** unit tests complete; Playwright smoke in `e2e/` (landing has exactly one call to action to /overview; viewer rejects writes; Ask and Classify work on /overview with mocked responses; mobile drawer; /data and /downloads load). CI will need the database env vars as secrets; a11y pass; security headers; `pnpm audit`; GitHub Actions workflow (lint, typecheck, test, build).
 - **Files touched:** `tests/**`, `.github/workflows/ci.yml`, `next.config.*`.
 - **Commands:** `pnpm lint && pnpm typecheck && pnpm test && pnpm exec playwright test && pnpm build && pnpm audit`.
 - **Verification:** all green locally and in CI.

@@ -16,6 +16,17 @@ export async function getRequestMode(): Promise<AppMode> {
 export const SITE_NAME =
   process.env.NEXT_PUBLIC_SITE_NAME ?? "UC Discovery Engine";
 
+export const LANDING_HEADING =
+  process.env.NEXT_PUBLIC_LANDING_HEADING ??
+  "What brings customers back to Urban Company?";
+
+export const LANDING_SUBTITLE =
+  process.env.NEXT_PUBLIC_LANDING_SUBTITLE ??
+  "An AI discovery engine on public customer conversations about home services in India";
+
+export const CTA_LABEL =
+  process.env.NEXT_PUBLIC_CTA_LABEL ?? "Discover the results";
+
 export const DISCLAIMER =
   "Independent student project. Not affiliated with Urban Company. Uses only public data.";
 
