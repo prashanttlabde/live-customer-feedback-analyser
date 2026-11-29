@@ -10,6 +10,10 @@ export type LoadedClassification = ClassifiedItem & {
   isDemandSidePost: boolean;
   confidence: number;
   text: string;
+  postServiceExpectation: string | null;
+  needTrigger: string | null;
+  alternativesUsed: string[];
+  reasonInOwnWords: string | null;
 };
 
 /** All classifications for one prompt/themes/model, joined to their items. Demo rows are excluded in SQL. */
@@ -38,6 +42,10 @@ export async function loadClassified(
       nothingWentWrongButNoRebook: classifications.nothingWentWrongButNoRebook,
       isDemandSidePost: classifications.isDemandSidePost,
       confidence: classifications.confidence,
+      postServiceExpectation: classifications.postServiceExpectation,
+      needTrigger: classifications.needTrigger,
+      alternativesUsed: classifications.alternativesUsed,
+      reasonInOwnWords: classifications.reasonInOwnWords,
     })
     .from(classifications)
     .innerJoin(items, eq(items.id, classifications.itemId))

@@ -238,15 +238,13 @@ export async function writeAggregates(
 ): Promise<number> {
   await db.delete(aggregates).where(eq(aggregates.runId, runId));
   for (const v of views) {
-    await db
-      .insert(aggregates)
-      .values({
-        runId,
-        viewKey: v.key,
-        filters: v.filters,
-        payload: v.payload as object,
-        n: v.n,
-      });
+    await db.insert(aggregates).values({
+      runId,
+      viewKey: v.key,
+      filters: v.filters,
+      payload: v.payload as object,
+      n: v.n,
+    });
   }
   return views.length;
 }
