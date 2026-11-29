@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import {
+  aggregates,
   classifications,
   corrections,
   goldenSet,
