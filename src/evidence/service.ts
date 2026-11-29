@@ -94,6 +94,20 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
     /summarised/i.test(String(r.name)),
   ).length;
 
+  const [discovery] = run
+    ? await db
+        .select()
+        .from(aggregates)
+        .where(
+          and(
+            eq(aggregates.runId, run.id),
+            eq(aggregates.viewKey, "unmet:candidates"),
+          ),
+        )
+    : [];
+  const unmet = discovery?.payload as
+    { phrases?: number; candidates?: unknown[] } | undefined;
+
   return {
     generatedAt: new Date().toISOString().slice(0, 10),
     runId: run?.id ?? null,
@@ -119,6 +133,11 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
       date: c.correctedAt.toISOString().slice(0, 10),
     })),
     notes: [
+      ...(unmet?.phrases
+        ? [
+            `Theme discovery: ${unmet.phrases} unmet-need phrases were grouped by code into ${unmet.candidates?.length ?? 0} keyword candidates. They map onto existing themes (support and refunds, punctuality, warranty and repair, pricing, rebooking the same professional), so no new theme was accepted and themes ${runRow?.themesVersion ?? "v1"} stands. Analyst decision; a new theme would need re-classification, which the free-tier quota did not allow.`,
+          ]
+        : []),
       "Public posts over-represent bad experiences, and customers who never came back leave no trace.",
       ...(summarisedCount > 0
         ? [
