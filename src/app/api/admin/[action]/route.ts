@@ -107,6 +107,9 @@ const labelsSchema = z.object({
   repeat_signal: z.string(),
   themes: z.array(z.string()),
 });
+/** Notes may use a separate model so they do not draw on the classification model's daily quota. */
+const draftModel = () =>
+  process.env.LLM_MODEL_DRAFT?.trim() || requireModel("LLM_MODEL_SYNTH");
 const draftSchema = z.object({
   limit: z.number().int().min(1).max(5).default(3),
 });
@@ -192,14 +195,7 @@ async function handleEvidence(
         "golden_draft",
       );
       return Response.json(
-        await draftPending(
-          db,
-          runner,
-          GOLDEN_SEED,
-          run,
-          requireModel("LLM_MODEL_SYNTH"),
-          limit,
-        ),
+        await draftPending(db, runner, GOLDEN_SEED, run, draftModel(), limit),
       );
     } catch (error) {
       const message =
