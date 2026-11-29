@@ -73,6 +73,12 @@ export async function POST(request: Request): Promise<Response> {
     );
     await recordTokens(store, result.tokens);
     if (!result.ok) {
+      console.error(
+        JSON.stringify({
+          event: "classify_invalid_output",
+          detail: result.detail,
+        }),
+      );
       return Response.json(
         {
           error: "invalid_output",

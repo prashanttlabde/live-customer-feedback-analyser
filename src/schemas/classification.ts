@@ -103,6 +103,26 @@ export const classificationSchema = z.object({
 
 export type Classification = z.infer<typeof classificationSchema>;
 
+function clampWords(value: unknown, max: number): unknown {
+  if (typeof value !== "string") return value;
+  const parts = value.trim().split(/\s+/);
+  return parts.length <= max ? value : parts.slice(0, max).join(" ");
+}
+
+/**
+ * Over-long quotes are cut to their first words. A prefix of a verbatim quote is still verbatim,
+ * so this saves a repair request without weakening the substring check.
+ */
+export function clampQuoteFields(entry: unknown): unknown {
+  if (!entry || typeof entry !== "object") return entry;
+  const e = entry as Record<string, unknown>;
+  return {
+    ...e,
+    evidence_quote: clampWords(e.evidence_quote, 20),
+    reason_in_own_words: clampWords(e.reason_in_own_words, 25),
+  };
+}
+
 /** Normalises whitespace so a quote that differs only in spacing still matches. */
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 

@@ -13,6 +13,7 @@ import { seededShuffle } from "@/lib/random";
 import { themeListForPrompt, type ThemeFile } from "@/lib/themes";
 import {
   classificationSchema,
+  clampQuoteFields,
   nearestVerbatimSpan,
   quoteIsVerbatim,
   semanticProblem,
@@ -190,7 +191,7 @@ export function validateBatch(
   for (const entry of entries) {
     const n = (entry as { n?: unknown }).n;
     if (typeof n !== "number" || n < 1 || n > batch.length) continue;
-    const result = classificationSchema.safeParse(entry);
+    const result = classificationSchema.safeParse(clampQuoteFields(entry));
     if (!result.success) {
       const issue = result.error.issues[0];
       outcomes[n - 1] = {

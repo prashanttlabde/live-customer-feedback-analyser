@@ -132,3 +132,17 @@ describe("validateBatch", () => {
     expect(out.every((o) => !o.ok)).toBe(true);
   });
 });
+
+describe("clampQuoteFields", () => {
+  it("cuts over-long quotes to a verbatim prefix so they pass validation", async () => {
+    const { clampQuoteFields } = await import("@/schemas/classification");
+    const long = Array.from({ length: 30 }, (_, i) => `w${i}`).join(" ");
+    const clamped = clampQuoteFields({
+      ...base,
+      evidence_quote: long,
+    }) as Classification;
+    expect(clamped.evidence_quote.split(" ")).toHaveLength(20);
+    expect(long.startsWith(clamped.evidence_quote)).toBe(true);
+    expect(classificationSchema.safeParse(clamped).success).toBe(true);
+  });
+});
