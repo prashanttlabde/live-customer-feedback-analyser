@@ -29,6 +29,13 @@
       "when": 1795978975244,
       "tag": "0003_market_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795980566047,
+      "tag": "0004_golden_notes",
+      "breakpoints": true
     }
   ]
 }

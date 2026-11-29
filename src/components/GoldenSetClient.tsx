@@ -2,16 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { RevealPanel, type RevealItemView } from "./RevealPanel";
 
 type Row = { itemId: string; text: string; source: string; submitted: boolean };
 type Theme = { code: string; label: string };
-type Diff = {
-  itemId: string;
-  field: string;
-  admin: string;
-  ai: string;
-  note: string | null;
-};
 
 type Props = {
   stage: "empty" | "labelling" | "ready" | "revealed";
@@ -21,11 +15,9 @@ type Props = {
   signals: string[];
   tokenRequired: boolean;
   summary: Record<string, number | null> | null;
-  diffs: Diff[];
+  revealItems: RevealItemView[];
 };
 
-const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? "n/a" : `${(v * 100).toFixed(0)}%`;
 const field =
   "rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-text";
 
@@ -114,31 +106,11 @@ export function GoldenSetClient(props: Props) {
       ) : null}
 
       {props.stage === "revealed" && props.summary ? (
-        <section className="space-y-4">
-          <h2 className="text-lg font-medium">Agreement with the engine</h2>
-          <ul className="space-y-1 text-sm">
-            <li>Category (exact): {pct(props.summary.category)}</li>
-            <li>Repeat signal (exact): {pct(props.summary.repeat_signal)}</li>
-            <li>Top theme (exact): {pct(props.summary.top_theme)}</li>
-            <li>
-              Theme set overlap (mean Jaccard):{" "}
-              {pct(props.summary.themes_overlap)}
-            </li>
-          </ul>
-          <h3 className="font-medium">
-            Disagreements: write why the engine failed
-          </h3>
-          {props.diffs.length === 0 ? (
-            <p className="text-sm text-muted">No disagreements.</p>
-          ) : null}
-          {props.diffs.map((d) => (
-            <NoteRow
-              key={`${d.itemId}-${d.field}`}
-              diff={d}
-              onSave={(note) => call("golden-note", { itemId: d.itemId, note })}
-            />
-          ))}
-        </section>
+        <RevealPanel
+          summary={props.summary}
+          items={props.revealItems}
+          call={call}
+        />
       ) : null}
     </div>
   );
@@ -231,37 +203,5 @@ function LabelCard({
         {row.submitted ? "Update label" : "Submit label"}
       </button>
     </article>
-  );
-}
-
-function NoteRow({
-  diff,
-  onSave,
-}: {
-  diff: Diff;
-  onSave: (note: string) => Promise<boolean>;
-}) {
-  const [note, setNote] = useState(diff.note ?? "");
-  return (
-    <div className="space-y-2 rounded-2xl border border-line bg-surface p-4 text-sm">
-      <p>
-        Item {diff.itemId.slice(0, 8)} · {diff.field}: you said{" "}
-        <strong>{diff.admin}</strong>, engine said <strong>{diff.ai}</strong>
-      </p>
-      <textarea
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        rows={2}
-        className={`${field} w-full`}
-        placeholder="Why did the engine fail here?"
-      />
-      <button
-        type="button"
-        onClick={() => onSave(note)}
-        className="rounded-full border border-line px-4 py-1.5 hover:bg-surface-2"
-      >
-        Save note
-      </button>
-    </div>
   );
 }

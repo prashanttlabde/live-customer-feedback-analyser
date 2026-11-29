@@ -61,6 +61,7 @@ All tables have `id` (uuid/bigserial) and `created_at` unless stated.
 - `runs`: status (draft|approved|paused), config_snapshot jsonb, seed, prompt_versions jsonb, models jsonb, themes_version, created_at, approved_at. Latest approved selected by `approved_at desc`.
 - `aggregates`: run_id, view_key, filters jsonb, payload jsonb, n.
 - `answers`: run_id, question_no, answer_json (text, fact_pack, quotes, confidence, limitations), status (draft|approved).
+- `golden_notes`: seed, item_id, failure_type, note, ai_draft, drafted_by (ai or admin), status (pending, accepted, edited), model, prompt_version, updated_at; unique per (seed, item).
 - `golden_set`: seed, item_id, admin_labels jsonb, submitted_at. `golden_results`: model, prompt_version, field, agreement, per-item diffs jsonb, failure_notes.
 - `corrections`: item_id, ai_output jsonb, corrected_output jsonb, reason, corrected_at.
 - `checks`: run_id, check_key, blocking bool, status, details jsonb, ran_at.

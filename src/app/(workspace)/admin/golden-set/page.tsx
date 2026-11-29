@@ -9,9 +9,8 @@ import {
   isRevealed,
   listGoldenRows,
 } from "@/evidence/golden";
+import { loadRevealItems, type RevealItem } from "@/evidence/notes";
 import { GOLDEN_SEED } from "@/evidence/service";
-import { goldenSet } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { loadThemes } from "@/lib/themes";
 import { getVisibleRun } from "@/lib/visible-run";
 import { CATEGORIES, REPEAT_SIGNALS } from "@/schemas/classification";
@@ -29,30 +28,11 @@ export default async function GoldenSetPage() {
   const revealed = run && allDone ? await isRevealed(db, run) : false;
 
   let summary: Record<string, number | null> | null = null;
-  let diffs: {
-    itemId: string;
-    field: string;
-    admin: string;
-    ai: string;
-    note: string | null;
-  }[] = [];
+  let revealItems: RevealItem[] = [];
   if (run && revealed) {
     const cmp = await compareGolden(db, GOLDEN_SEED, run);
     summary = cmp.summary;
-    const gold = await db
-      .select()
-      .from(goldenSet)
-      .where(eq(goldenSet.seed, GOLDEN_SEED));
-    const notes = new Map(
-      gold.map((g) => [
-        g.itemId,
-        (g.adminLabels as { failureNote?: string } | null)?.failureNote ?? null,
-      ]),
-    );
-    diffs = cmp.disagreements.map((d) => ({
-      ...d,
-      note: notes.get(d.itemId) ?? null,
-    }));
+    revealItems = await loadRevealItems(db, GOLDEN_SEED, run);
   }
   const stage =
     !run || rows.length === 0
@@ -81,7 +61,7 @@ export default async function GoldenSetPage() {
         signals={[...REPEAT_SIGNALS]}
         tokenRequired={Boolean(process.env.ADMIN_TOKEN)}
         summary={summary}
-        diffs={diffs}
+        revealItems={revealItems}
       />
       <EvidenceTools
         categories={[...CATEGORIES]}

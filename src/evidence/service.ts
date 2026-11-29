@@ -2,8 +2,8 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import {
   aggregates,
-  classifications,
   corrections,
+  goldenNotes,
   goldenSet,
   items,
   runs,
@@ -11,45 +11,9 @@ import {
 import { getVisibleRun } from "@/lib/visible-run";
 import { evidenceMarkdown, type EvidenceInput } from "./export";
 import { compareGolden, GOLDEN_SIZE, isRevealed } from "./golden";
+import { loadRevealItems } from "./notes";
 
 export const GOLDEN_SEED = 20261201;
-
-export async function addCorrection(
-  db: Db,
-  input: {
-    itemId: string;
-    correctedOutput: Record<string, unknown>;
-    reason: string;
-  },
-): Promise<void> {
-  const run = await getVisibleRun(db, "admin");
-  if (!run) throw new Error("No run to correct");
-  const [ai] = await db
-    .select()
-    .from(classifications)
-    .where(
-      and(
-        eq(classifications.itemId, input.itemId),
-        eq(classifications.promptVersion, run.promptVersion),
-        eq(classifications.themesVersion, run.themesVersion),
-        eq(classifications.model, run.model),
-      ),
-    );
-  if (!ai)
-    throw new Error("That item has no classification in the current run");
-  await db.insert(corrections).values({
-    itemId: input.itemId,
-    aiOutput: {
-      category: ai.category,
-      repeat_signal: ai.repeatSignal,
-      themes: ai.themes,
-      journey_stage: ai.journeyStage,
-      evidence_quote: ai.evidenceQuote,
-    },
-    correctedOutput: input.correctedOutput,
-    reason: input.reason,
-  });
-}
 
 /** Gathers every number for the Evidence Log from the database. */
 export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
@@ -77,19 +41,40 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
   const labelled = goldenRows.filter((g) => g.submittedAt !== null).length;
   let summary: EvidenceInput["golden"]["summary"] = null;
   let failures: EvidenceInput["golden"]["failures"] = [];
+  let aiAssist: EvidenceInput["golden"]["aiAssist"] = null;
+  const noteStats = { accepted: 0, edited: 0, pending: 0, none: 0 };
   if (run && labelled === GOLDEN_SIZE && (await isRevealed(db, run))) {
     const cmp = await compareGolden(db, GOLDEN_SEED, run);
     summary = cmp.summary;
-    const notes = new Map(
-      goldenRows.map((g) => [
-        g.itemId,
-        (g.adminLabels as { failureNote?: string } | null)?.failureNote ?? null,
-      ]),
-    );
-    failures = cmp.disagreements.map((d) => ({
-      ...d,
-      note: notes.get(d.itemId) ?? null,
+    const reveal = await loadRevealItems(db, GOLDEN_SEED, run);
+    failures = reveal.map((i) => ({
+      itemId: i.itemId,
+      fields: i.fields,
+      human: `${i.human.category} / ${i.human.repeat_signal} / ${i.human.themes.join("+")}`,
+      engine: `${i.engine.category} / ${i.engine.repeat_signal} / ${i.engine.themes.join("+")}`,
+      failureType: i.note?.failureType ?? null,
+      note: i.note?.note ?? null,
+      status: i.note?.status ?? null,
+      draftedBy: i.note?.draftedBy ?? null,
     }));
+    for (const f of failures) {
+      if (!f.status) noteStats.none += 1;
+      else if (f.status === "accepted") noteStats.accepted += 1;
+      else if (f.status === "edited") noteStats.edited += 1;
+      else noteStats.pending += 1;
+    }
+    const [aiNote] = await db
+      .select({
+        model: goldenNotes.model,
+        promptVersion: goldenNotes.promptVersion,
+      })
+      .from(goldenNotes)
+      .where(
+        and(eq(goldenNotes.seed, GOLDEN_SEED), eq(goldenNotes.draftedBy, "ai")),
+      )
+      .limit(1);
+    if (aiNote?.model && aiNote.promptVersion)
+      aiAssist = { model: aiNote.model, promptVersion: aiNote.promptVersion };
   }
   const corr = await db.select().from(corrections);
   const customerSources = perSource.rows;
@@ -129,7 +114,7 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
       analysed: Number(r.analysed),
       verbatim: !/summarised/i.test(String(r.name)),
     })),
-    golden: { size: labelled, summary, failures },
+    golden: { size: labelled, summary, failures, noteStats, aiAssist },
     corrections: corr.map((c) => ({
       itemId: c.itemId,
       aiOutput: c.aiOutput,

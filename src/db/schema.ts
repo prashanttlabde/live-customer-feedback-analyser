@@ -280,6 +280,31 @@ export const goldenResults = pgTable("golden_results", {
   createdAt: createdAt(),
 });
 
+/** One failure note per golden-set item: AI-drafted, then accepted or edited by the admin. */
+export const goldenNotes = pgTable(
+  "golden_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    seed: integer("seed").notNull(),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => items.id),
+    failureType: text("failure_type").notNull(),
+    /** The note as it currently stands (draft or the admin's edit). */
+    note: text("note").notNull(),
+    /** The original AI draft, kept so an edit can be told apart from an unchanged acceptance. */
+    aiDraft: text("ai_draft"),
+    draftedBy: text("drafted_by").notNull(),
+    status: text("status").notNull().default("pending"),
+    model: text("model"),
+    promptVersion: text("prompt_version"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("golden_notes_seed_item_uq").on(t.seed, t.itemId)],
+);
+
 export const corrections = pgTable("corrections", {
   id: uuid("id").primaryKey().defaultRandom(),
   itemId: uuid("item_id")

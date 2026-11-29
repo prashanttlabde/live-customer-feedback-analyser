@@ -113,6 +113,14 @@ Numbering follows the brief. Wording is condensed; the brief remains the authori
 - FR-36 The Data page and the Evidence export show collected, kept (India) and excluded (non-India) per source.
 - FR-37 Blocking check 11, "No non-India items in published results", inspects the answers, the analysis population, both item downloads and the golden set.
 
+## 8c. Golden-set failure notes and correction candidates (added 2026-11-30)
+- FR-38 The reveal screen groups mismatches by item: one note box per item, listing every mismatched field (category, repeat_signal, top_theme, themes_overlap), the review text, and the engine's stored reasoning and evidence quote beside the admin's labels.
+- FR-39 Auto-draft: one LLM call per mismatched item (provider-agnostic `llm` module, prompt `golden-note.v1`) returns strict JSON `{failure_type, note}` (failure types: focused_on_wrong_part, ambiguous_text, taxonomy_gap, over_inference, language_or_tone, human_label_likely_wrong, unclear). Any quoted phrase in the note must be a verbatim substring of the review (max 20 words); one retry, then an explicit "unclear" draft.
+- FR-40 Drafts pre-fill editable note boxes labelled "AI-drafted". Nothing is accepted silently: the admin clicks Accept per item or Accept all. Stored: note, failure_type, drafted_by, status (pending, accepted, edited), model, prompt version.
+- FR-41 Notes are optional: golden-set completion and Approve and Publish depend only on all 20 items being labelled and agreement being computed.
+- FR-42 Suggested corrections: the three most instructive mismatches (over-inference and wrong focus first; likely-wrong human labels are never suggested), each with its drafted reason. The admin clicks Confirm to move one into the corrections log.
+- FR-43 The Evidence export reports agreement, failure notes, confirmed corrections, accepted-unchanged vs edited counts, and states that notes and reasons were drafted with AI assistance (model, prompt) and reviewed by the admin.
+
 ## 9. Automated checks (Checks page)
 1. Every classification validates against schema. 2. Every evidence quote is an exact substring of its item. 3. Top-N public numbers recompute from DB. 4. No PII patterns in stored text or downloads. 5. No `is_demo` rows in published run or downloads. 6. Duplicate rate below threshold. 7. Every answer claim cites ≥ N item ids; cuts below min n suppressed. 8. Golden set complete (20 labelled), agreement computed (**blocking**). 9. Viewer-mode write guard passes. 10. Company-voice excluded from customer prevalence. 11. No non-India items in published results (blocking). Journey checks listed separately (FR-32).
 

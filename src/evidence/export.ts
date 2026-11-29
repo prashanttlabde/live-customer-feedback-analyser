@@ -26,13 +26,26 @@ export type EvidenceInput = {
       top_theme: number | null;
       themes_overlap: number | null;
     } | null;
+    /** One entry per mismatched item (notes are optional). */
     failures: {
       itemId: string;
-      field: string;
-      admin: string;
-      ai: string;
+      fields: string[];
+      human: string;
+      engine: string;
+      failureType: string | null;
       note: string | null;
+      status: string | null;
+      draftedBy: string | null;
     }[];
+    /** How the notes were handled by the admin. */
+    noteStats: {
+      accepted: number;
+      edited: number;
+      pending: number;
+      none: number;
+    };
+    /** Set when at least one note was drafted by the model. */
+    aiAssist: { model: string; promptVersion: string } | null;
   };
   corrections: {
     itemId: string;
@@ -93,7 +106,18 @@ export function evidenceMarkdown(e: EvidenceInput): string {
     if (e.golden.failures.length === 0) lines.push("No disagreements.");
     for (const f of e.golden.failures) {
       lines.push(
-        `- Item ${f.itemId.slice(0, 8)}, ${f.field}: you said "${f.admin}", engine said "${f.ai}". Why: ${f.note ?? "(not yet written)"}`,
+        `- Item ${f.itemId.slice(0, 8)} (${f.fields.join(", ")}): human ${f.human}; engine ${f.engine}. ${f.note ? `Failure type: ${f.failureType}. Note (${f.status}${f.draftedBy === "ai" ? ", AI-drafted" : ""}): ${f.note}` : "No note written."}`,
+      );
+    }
+    const st = e.golden.noteStats;
+    lines.push(
+      "",
+      `Failure notes: ${st.accepted} accepted unchanged, ${st.edited} edited by the admin, ${st.pending} drafted but not yet accepted, ${st.none} without a note (notes are optional).`,
+    );
+    if (e.golden.aiAssist) {
+      lines.push(
+        "",
+        `Failure notes and correction reasons were drafted with AI assistance (model ${e.golden.aiAssist.model}, prompt ${e.golden.aiAssist.promptVersion}) and reviewed by the admin.`,
       );
     }
   } else {

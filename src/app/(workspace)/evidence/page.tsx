@@ -110,13 +110,28 @@ export default async function EvidencePage() {
                 <li>No disagreements.</li>
               ) : null}
               {e.golden.failures.map((f) => (
-                <li key={`${f.itemId}-${f.field}`}>
-                  Item {f.itemId.slice(0, 8)}, {f.field}: labelled &ldquo;
-                  {f.admin}&rdquo;, engine said &ldquo;{f.ai}&rdquo;.{" "}
-                  {f.note ?? ""}
+                <li key={f.itemId}>
+                  Item {f.itemId.slice(0, 8)} ({f.fields.join(", ")}): human{" "}
+                  {f.human}; engine {f.engine}.{" "}
+                  {f.note
+                    ? `${f.failureType}: ${f.note}${f.draftedBy === "ai" ? " (AI-drafted, reviewed by the admin)" : ""}`
+                    : ""}
                 </li>
               ))}
             </ul>
+            <p className="mt-3 text-muted">
+              Notes: {e.golden.noteStats.accepted} accepted unchanged,{" "}
+              {e.golden.noteStats.edited} edited, {e.golden.noteStats.pending}{" "}
+              not yet accepted, {e.golden.noteStats.none} without a note
+              (optional).
+            </p>
+            {e.golden.aiAssist ? (
+              <p className="mt-1 text-muted">
+                Failure notes and correction reasons were drafted with AI
+                assistance (model {e.golden.aiAssist.model}, prompt{" "}
+                {e.golden.aiAssist.promptVersion}) and reviewed by the admin.
+              </p>
+            ) : null}
           </>
         ) : (
           <p className="text-muted">Agreement has not been computed yet.</p>

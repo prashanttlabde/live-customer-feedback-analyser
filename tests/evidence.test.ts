@@ -126,12 +126,20 @@ describe("evidenceMarkdown", () => {
       failures: [
         {
           itemId: "abcdefgh1234",
-          field: "top_theme",
-          admin: "T03",
-          ai: "T01",
+          fields: ["top_theme", "themes_overlap"],
+          human: "ac / lapsed / T03",
+          engine: "ac / lapsed / T01",
+          failureType: "focused_on_wrong_part",
           note: "Model ignored support complaint",
+          status: "accepted",
+          draftedBy: "ai",
         },
       ],
+      noteStats: { accepted: 1, edited: 0, pending: 0, none: 0 },
+      aiAssist: {
+        model: "openai/gpt-oss-120b",
+        promptVersion: "golden-note.v1",
+      },
     },
     corrections: [
       {
@@ -163,13 +171,31 @@ describe("evidenceMarkdown", () => {
     expect(md).toContain("Model ignored support complaint");
     expect(md).toContain("Was a redo");
     expect(md).toContain("openai/gpt-oss-120b");
+    expect(md).toContain("1 accepted unchanged, 0 edited by the admin");
+    expect(md).toContain(
+      "Failure notes and correction reasons were drafted with AI assistance (model openai/gpt-oss-120b, prompt golden-note.v1) and reviewed by the admin.",
+    );
+  });
+
+  it("omits the AI-assistance line when no note was drafted by the model", () => {
+    const md = evidenceMarkdown({
+      ...base,
+      golden: { ...base.golden, aiAssist: null },
+    });
+    expect(md).not.toContain("drafted with AI assistance");
   });
 
   it("states when agreement has not been computed", () => {
     expect(
       evidenceMarkdown({
         ...base,
-        golden: { size: 12, summary: null, failures: [] },
+        golden: {
+          size: 12,
+          summary: null,
+          failures: [],
+          noteStats: { accepted: 0, edited: 0, pending: 0, none: 0 },
+          aiAssist: null,
+        },
         corrections: [],
       }),
     ).toContain("Agreement not yet computed");

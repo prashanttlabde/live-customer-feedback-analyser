@@ -5,6 +5,7 @@ import {
   answers,
   classifications,
   corrections,
+  goldenNotes,
   goldenResults,
   items,
   opportunityConfig,
@@ -212,7 +213,20 @@ export async function rankingDataset(db: Db, run: VisibleRun): Promise<Row[]> {
 export async function evidenceDataset(db: Db) {
   const golden = await db.select().from(goldenResults);
   const corr = await db.select().from(corrections);
+  // Only notes the admin has accepted or edited are published; unreviewed AI drafts stay private.
+  const notes = (await db.select().from(goldenNotes)).filter(
+    (n) => n.status === "accepted" || n.status === "edited",
+  );
   return {
+    failure_notes: notes.map((n) => ({
+      item_id: n.itemId,
+      failure_type: n.failureType,
+      note: n.note,
+      status: n.status,
+      drafted_by: n.draftedBy,
+      model: n.model,
+      prompt_version: n.promptVersion,
+    })),
     golden_results: golden.map((g) => ({
       model: g.model,
       prompt_version: g.promptVersion,
@@ -285,8 +299,8 @@ Demo data and personal information are never included. Only items in scope for I
 - score = prevalence x controllability x link_to_metric. Themes with controllability 0 need a forbidden lever and are listed as out_of_bounds, not ranked. The exact rule is in the rule column.
 - Controllability and link values and their rationale were proposed by the analyst and are editable.
 
-## evidence (golden set and corrections)
-- golden_results: agreement between hand labels and the engine per field. corrections: places where AI output was corrected, with the reason.
+## evidence (golden set, failure notes and corrections)
+- golden_results: agreement between hand labels and the engine per field. failure_notes: one note per mismatched item, drafted with AI assistance and accepted or edited by the admin (unreviewed drafts are not published). corrections: places where AI output was corrected, with the reason.
 
 ## answers (Q1-Q8)
 - answer text written from code-supplied numbers; stats and quotes are the evidence; confidence is computed by code from sample size and source mix; limitations are listed.

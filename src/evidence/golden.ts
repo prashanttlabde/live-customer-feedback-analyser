@@ -240,20 +240,3 @@ export async function revealAndCompare(
   }
   return result;
 }
-
-export async function saveFailureNote(
-  db: Db,
-  seed: number,
-  itemId: string,
-  note: string,
-): Promise<void> {
-  const [row] = await db
-    .select()
-    .from(goldenSet)
-    .where(and(eq(goldenSet.seed, seed), eq(goldenSet.itemId, itemId)));
-  const labels = (row?.adminLabels ?? {}) as Record<string, unknown>;
-  await db
-    .update(goldenSet)
-    .set({ adminLabels: { ...labels, failureNote: note } })
-    .where(and(eq(goldenSet.seed, seed), eq(goldenSet.itemId, itemId)));
-}

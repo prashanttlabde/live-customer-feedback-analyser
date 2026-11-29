@@ -13,10 +13,23 @@ import { validLabels } from "@/evidence/agreement";
 import {
   generateGoldenSet,
   revealAndCompare,
-  saveFailureNote,
   saveGoldenLabels,
 } from "@/evidence/golden";
-import { addCorrection, evidenceExport, GOLDEN_SEED } from "@/evidence/service";
+import { addCorrection } from "@/evidence/corrections";
+import {
+  acceptAll,
+  acceptNote,
+  confirmCorrection,
+  draftPending,
+} from "@/evidence/notes";
+import { evidenceExport, GOLDEN_SEED } from "@/evidence/service";
+import {
+  createLlmProvider,
+  Limiter,
+  limiterConfigFromEnv,
+  requireModel,
+} from "@/lib/llm";
+import { LlmRunner } from "@/lib/llm/runner";
 import { findSourceByName, ingestItems } from "@/pipeline/ingest";
 import {
   parseCsvImport,
@@ -94,6 +107,19 @@ const labelsSchema = z.object({
   repeat_signal: z.string(),
   themes: z.array(z.string()),
 });
+const draftSchema = z.object({
+  limit: z.number().int().min(1).max(5).default(3),
+});
+const acceptAllSchema = z.object({
+  notes: z
+    .array(
+      z.object({
+        itemId: z.string().uuid(),
+        note: z.string().trim().min(3).max(1000),
+      }),
+    )
+    .max(20),
+});
 const noteSchema = z.object({
   itemId: z.string().uuid(),
   note: z.string().trim().min(3).max(1000),
@@ -154,15 +180,64 @@ async function handleEvidence(
       );
     }
   }
-  if (action === "golden-note") {
+  if (action === "golden-draft") {
+    // Drafts a few notes per call so the screen can show progress; the client repeats until none remain.
+    const p = draftSchema.safeParse(body);
+    const limit = p.success ? p.data.limit : 3;
+    try {
+      const runner = new LlmRunner(
+        createLlmProvider(),
+        new Limiter(limiterConfigFromEnv()),
+        db,
+        "golden_draft",
+      );
+      return Response.json(
+        await draftPending(
+          db,
+          runner,
+          GOLDEN_SEED,
+          run,
+          requireModel("LLM_MODEL_SYNTH"),
+          limit,
+        ),
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Drafting failed";
+      return Response.json({ error: message }, { status: 502 });
+    }
+  }
+  if (action === "golden-note-accept") {
     const p = noteSchema.safeParse(body);
     if (!p.success)
       return Response.json(
         { error: "A note of 3 to 1000 characters is required" },
         { status: 400 },
       );
-    await saveFailureNote(db, GOLDEN_SEED, p.data.itemId, p.data.note);
+    await acceptNote(db, GOLDEN_SEED, p.data.itemId, p.data.note);
     return Response.json({ ok: true });
+  }
+  if (action === "golden-accept-all") {
+    const p = acceptAllSchema.safeParse(body);
+    if (!p.success)
+      return Response.json({ error: "Invalid notes" }, { status: 400 });
+    return Response.json({
+      accepted: await acceptAll(db, GOLDEN_SEED, p.data.notes),
+    });
+  }
+  if (action === "correction-confirm") {
+    const p = z.object({ itemId: z.string().uuid() }).safeParse(body);
+    if (!p.success)
+      return Response.json({ error: "Invalid item" }, { status: 400 });
+    try {
+      await confirmCorrection(db, GOLDEN_SEED, run, p.data.itemId);
+      return Response.json({ ok: true });
+    } catch (error) {
+      return Response.json(
+        { error: error instanceof Error ? error.message : "Failed" },
+        { status: 400 },
+      );
+    }
   }
   if (action === "correction-add") {
     const p = correctionSchema.safeParse(body);
@@ -213,7 +288,10 @@ export async function POST(
       "golden-generate",
       "golden-label",
       "golden-reveal",
-      "golden-note",
+      "golden-draft",
+      "golden-note-accept",
+      "golden-accept-all",
+      "correction-confirm",
       "correction-add",
       "evidence-export",
     ].includes(action)

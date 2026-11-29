@@ -89,7 +89,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `feat(answers): Q1-Q8 synthesis, grounded Ask, Classify sandbox and rate limiting`
 - **GATE:** none.
 
-## Stage 8: Evidence module
+## Stage 8: Evidence module (extended 2026-11-30: golden_notes table, prompts/golden-note.v1.md, AI-drafted failure notes grouped by item with Accept and Accept all, suggested corrections with Confirm)
 - **Objective:** golden set, corrections, export.
 - **Tasks:** seeded stratified 20-item sampler; blind labelling UI that hides AI output until all 20 submitted; reveal-and-compare; agreement per field (exact + set overlap); failure notes; per-model storage; corrections log; Evidence Markdown export.
 - **Files touched:** `src/evidence/**`, `src/app/admin/golden-set/**`, `src/app/evidence/**`, tests.
