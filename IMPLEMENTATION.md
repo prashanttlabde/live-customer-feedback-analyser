@@ -129,7 +129,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `feat(ui): connect all pages to approved run data`
 - **GATE:** none.
 
-## Stage 12: Testing and hardening (done: security headers, axe accessibility tests in e2e/a11y.spec.ts, dependency audit clean via a pnpm override, CI workflow at .github/workflows/ci.yml; e2e is run locally because it needs database credentials)
+## Stage 12: Testing and hardening (done: security headers, axe accessibility tests in e2e/a11y.spec.ts, dependency audit clean via a pnpm override, CI workflow written at docs/ci.yml, to be moved to .github/workflows/ci.yml once the GitHub token has the workflow scope; e2e is run locally because it needs database credentials)
 - **Objective:** green CI, secure headers.
 - **Tasks:** unit tests complete; Playwright smoke in `e2e/` (landing has exactly one call to action to /overview; viewer rejects writes; Ask and Classify work on /overview with mocked responses; mobile drawer; /data and /downloads load). CI will need the database env vars as secrets; a11y pass; security headers; `pnpm audit`; GitHub Actions workflow (lint, typecheck, test, build).
 - **Files touched:** `tests/**`, `.github/workflows/ci.yml`, `next.config.*`.
