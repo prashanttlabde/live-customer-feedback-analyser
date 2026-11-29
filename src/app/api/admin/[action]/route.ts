@@ -1,5 +1,11 @@
 import { getDb } from "@/db/client";
 import { z } from "zod";
+import {
+  approveRun,
+  DEFAULT_CHECK_CONFIG,
+  runAllChecks,
+  storeChecks,
+} from "@/checks/run-checks";
 import { guardMutation } from "@/lib/mode";
 import { loadThemes } from "@/lib/themes";
 import { getVisibleRun } from "@/lib/visible-run";
@@ -184,6 +190,21 @@ export async function POST(
   if (blocked) return blocked;
   const { action } = await context.params;
 
+  if (action === "checks-run" || action === "approve") {
+    const db = getDb();
+    const run = await getVisibleRun(db, "admin");
+    if (!run)
+      return Response.json({ error: "No run to check" }, { status: 409 });
+    const config = {
+      ...DEFAULT_CHECK_CONFIG,
+      minN: Number.parseInt(process.env.MIN_N_FOR_CUTS ?? "15", 10),
+    };
+    if (action === "approve")
+      return Response.json(await approveRun(db, run, config));
+    const results = await runAllChecks(db, run, config);
+    await storeChecks(db, run.id, results);
+    return Response.json({ approved: false, results });
+  }
   if (action === "import") return handleImport(request);
   if (
     [
