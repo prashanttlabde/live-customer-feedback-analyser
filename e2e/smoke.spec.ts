@@ -166,6 +166,7 @@ test.describe("workspace pages", () => {
     ["/bias-and-limits", "Bias and limits"],
     ["/evidence", "Evidence"],
     ["/checks", "Checks"],
+    ["/journey", "Journey"],
     ["/how-it-works", "How it works"],
   ];
   for (const [path, title] of pages) {

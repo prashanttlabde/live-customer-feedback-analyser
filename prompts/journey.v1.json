@@ -1,0 +1,89 @@
+{
+  "version": "journey.v1",
+  "steps": [
+    {
+      "code": "S01",
+      "label": "App and service discovery",
+      "detail": "how they first heard of or found Urban Company",
+      "metricPhase": "acquisition"
+    },
+    {
+      "code": "S02",
+      "label": "App download and install",
+      "detail": "installing the app",
+      "metricPhase": "acquisition"
+    },
+    {
+      "code": "S03",
+      "label": "Sign-up and sign-in",
+      "detail": "OTP, login, account",
+      "metricPhase": "acquisition"
+    },
+    {
+      "code": "S04",
+      "label": "Home page and browsing",
+      "detail": "finding the right service",
+      "metricPhase": "acquisition"
+    },
+    {
+      "code": "S05",
+      "label": "Service selection and booking",
+      "detail": "scope, package, slot, address",
+      "metricPhase": "booking_and_delivery"
+    },
+    {
+      "code": "S06",
+      "label": "Payment and checkout",
+      "detail": "payment window, payment failures, charges",
+      "metricPhase": "booking_and_delivery"
+    },
+    {
+      "code": "S07",
+      "label": "Cancellation, rescheduling and refunds",
+      "detail": "cancelling, moving a slot, getting money back",
+      "metricPhase": "booking_and_delivery"
+    },
+    {
+      "code": "S08",
+      "label": "Professional assignment and arrival",
+      "detail": "matching, punctuality, no-shows",
+      "metricPhase": "booking_and_delivery"
+    },
+    {
+      "code": "S09",
+      "label": "Service delivery",
+      "detail": "the work itself: quality, time, materials",
+      "metricPhase": "booking_and_delivery"
+    },
+    {
+      "code": "S10",
+      "label": "Professional behaviour",
+      "detail": "conduct, communication, upselling",
+      "metricPhase": "booking_and_delivery"
+    },
+    {
+      "code": "S11",
+      "label": "Service completion and handover",
+      "detail": "finish, cleanliness, proof of work",
+      "metricPhase": "booking_and_delivery"
+    },
+    {
+      "code": "S12",
+      "label": "Post-service experience",
+      "detail": "follow-up, rating prompts, warranty or redo, aftercare",
+      "metricPhase": "post_service_and_return"
+    },
+    {
+      "code": "S13",
+      "label": "Customer support and issue resolution",
+      "detail": "reaching support and getting issues resolved",
+      "metricPhase": "cross_cutting"
+    },
+    {
+      "code": "S14",
+      "label": "Re-need and rebooking",
+      "detail": "deciding to book again, repeating, switching away, alternatives",
+      "metricPhase": "post_service_and_return"
+    }
+  ]
+}

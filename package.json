@@ -29,7 +29,8 @@
     "pipeline:evidence": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/evidence.ts",
     "pipeline:checks": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/checks.ts",
     "pipeline:approve": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/checks.ts --approve",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "pipeline:journey": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/journey.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

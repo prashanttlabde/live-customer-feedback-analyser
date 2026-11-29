@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/PageHeader";
 import { StateBlock } from "@/components/StateBlock";
 import { DownloadIcon } from "@/components/icons";
+import { loadJourney } from "@/journey/load";
 import { getRunSummary } from "@/lib/site-data";
 
 const FILES: {
@@ -55,6 +56,7 @@ const FILES: {
 
 export default async function DownloadsPage() {
   const s = await getRunSummary();
+  const journey = await loadJourney();
   return (
     <>
       <PageHeader
@@ -120,6 +122,58 @@ export default async function DownloadsPage() {
               </li>
             ))}
           </ul>
+          {journey.run ? (
+            <section
+              aria-label="Journey downloads"
+              className="mt-6 rounded-3xl border border-line bg-surface p-5"
+            >
+              <h2 className="font-medium">Journey downloads</h2>
+              <p className="mt-1 text-sm text-muted">
+                Tags, step summary, and Step by Source, Rating band, Theme and
+                Returners tables for the journey module, with its own dictionary
+                and stamp.
+              </p>
+              <p className="mt-3 flex flex-wrap gap-3 text-sm">
+                {[
+                  "tags",
+                  "step_summary",
+                  "step_source",
+                  "step_band",
+                  "step_theme",
+                  "step_repeat",
+                ].map((n) => (
+                  <span key={n} className="inline-flex gap-1">
+                    <a
+                      className="text-accent-text underline"
+                      href={`/api/journey-downloads/${n}.csv`}
+                      download
+                    >
+                      {n}.csv
+                    </a>
+                    <a
+                      className="text-accent-text underline"
+                      href={`/api/journey-downloads/${n}.json`}
+                      download
+                    >
+                      json
+                    </a>
+                  </span>
+                ))}
+                <a
+                  className="text-accent-text underline"
+                  href="/api/journey-downloads/dictionary.md"
+                >
+                  dictionary
+                </a>
+                <a
+                  className="text-accent-text underline"
+                  href="/api/journey-downloads/stamp.json"
+                >
+                  stamp
+                </a>
+              </p>
+            </section>
+          ) : null}
         </>
       )}
     </>

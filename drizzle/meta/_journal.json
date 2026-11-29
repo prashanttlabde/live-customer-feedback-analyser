@@ -15,6 +15,13 @@
       "when": 1795948830865,
       "tag": "0001_failures_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795967267708,
+      "tag": "0002_journey",
+      "breakpoints": true
     }
   ]
 }

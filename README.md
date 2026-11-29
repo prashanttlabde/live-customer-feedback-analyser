@@ -44,6 +44,7 @@ pnpm pipeline:aggregate                # counts, intervals, cuts, ranking snapsh
 pnpm pipeline:synthesize               # Q1-Q8 drafts from code-supplied facts
 pnpm pipeline:checks                   # run the automated checks
 pnpm pipeline:approve                  # approve and publish if all blocking checks pass
+pnpm pipeline:journey [--yes --wait --source "<name>" --band "1-2 stars" --limit N]  # isolated journey-step tagging (run after classify finishes); --approve publishes it separately
 pnpm pipeline:evidence                 # writes docs/pilot/evidence-log.md
 ```
 Golden set, corrections and approval also have admin pages (`/admin/golden-set`, `/admin/approve`).
