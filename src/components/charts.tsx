@@ -224,7 +224,11 @@ export function TrendBars({
   const gap = 8;
   const width = Math.max(300, points.length * (w + gap) + 20);
   return (
-    <figure className="overflow-x-auto">
+    <figure
+      className="overflow-x-auto"
+      tabIndex={0}
+      aria-label={`${title} (scrollable)`}
+    >
       <svg
         role="img"
         aria-label={title}

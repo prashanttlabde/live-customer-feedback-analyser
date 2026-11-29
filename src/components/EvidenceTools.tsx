@@ -101,13 +101,23 @@ export function EvidenceTools({ categories, signals, tokenRequired }: Props) {
           className={field}
         />
         <div className="grid gap-3 sm:grid-cols-3">
-          <select name="category" className={field} defaultValue="">
+          <select
+            name="category"
+            aria-label="Corrected category"
+            className={field}
+            defaultValue=""
+          >
             <option value="">Category: unchanged</option>
             {categories.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
-          <select name="repeat_signal" className={field} defaultValue="">
+          <select
+            name="repeat_signal"
+            aria-label="Corrected repeat signal"
+            className={field}
+            defaultValue=""
+          >
             <option value="">Repeat signal: unchanged</option>
             {signals.map((c) => (
               <option key={c}>{c}</option>

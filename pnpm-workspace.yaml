@@ -3,3 +3,5 @@ allowBuilds:
   esbuild: false
   sharp: false
   unrs-resolver: false
+overrides:
+  "esbuild@<0.25.0": ">=0.25.0"
