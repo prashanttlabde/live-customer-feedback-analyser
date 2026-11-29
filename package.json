@@ -25,7 +25,8 @@
     "pipeline:opencode": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/opencode.ts",
     "pipeline:classify": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/classify.ts",
     "pipeline:aggregate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/aggregate.ts",
-    "pipeline:synthesize": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/synthesize.ts"
+    "pipeline:synthesize": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/synthesize.ts",
+    "pipeline:evidence": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/evidence.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

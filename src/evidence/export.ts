@@ -1,0 +1,113 @@
+export type EvidenceInput = {
+  generatedAt: string;
+  runId: string | null;
+  runStatus: string | null;
+  promptVersions: Record<string, string>;
+  models: Record<string, string>;
+  themesVersion: string | null;
+  sources: {
+    name: string;
+    type: string;
+    access: string;
+    voice: string;
+    collected: number;
+    analysed: number;
+    verbatim: boolean;
+  }[];
+  golden: {
+    size: number;
+    summary: {
+      category: number | null;
+      repeat_signal: number | null;
+      top_theme: number | null;
+      themes_overlap: number | null;
+    } | null;
+    failures: {
+      itemId: string;
+      field: string;
+      admin: string;
+      ai: string;
+      note: string | null;
+    }[];
+  };
+  corrections: {
+    itemId: string;
+    aiOutput: unknown;
+    correctedOutput: unknown;
+    reason: string;
+    date: string;
+  }[];
+  notes: string[];
+};
+
+const pct = (v: number | null) =>
+  v === null ? "not yet computed" : `${(v * 100).toFixed(0)}%`;
+
+/** Markdown for the AI Evidence Log. Numbers come from the database; nothing here is written by a model. */
+export function evidenceMarkdown(e: EvidenceInput): string {
+  const totalCollected = e.sources.reduce((s, r) => s + r.collected, 0);
+  const totalAnalysed = e.sources.reduce((s, r) => s + r.analysed, 0);
+  const lines: string[] = [
+    "# AI Evidence Log",
+    "",
+    `Generated ${e.generatedAt}. Run ${e.runId ?? "none"} (${e.runStatus ?? "no run"}).`,
+    "",
+    "## 1. Sources and volume analysed",
+    "",
+    `Collected ${totalCollected} items; analysed (classified) ${totalAnalysed}. Items not analysed were collected but not classified because of free-tier model limits.`,
+    "",
+    "| Source | Type | Access | Voice | Verbatim text | Collected | Analysed |",
+    "|---|---|---|---|---|---|---|",
+    ...e.sources.map(
+      (s) =>
+        `| ${s.name} | ${s.type} | ${s.access} | ${s.voice} | ${s.verbatim ? "yes" : "no (summaries)"} | ${s.collected} | ${s.analysed} |`,
+    ),
+    "",
+    "## 2. Method versions",
+    "",
+    `Themes version: ${e.themesVersion ?? "n/a"}. Prompt versions: ${JSON.stringify(e.promptVersions)}. Models: ${JSON.stringify(e.models)}.`,
+    "",
+    "## 3. Golden set (hand-labelled)",
+    "",
+    `Items labelled by hand: ${e.golden.size}.`,
+    "",
+  ];
+  if (e.golden.summary) {
+    lines.push(
+      "| Field | Agreement |",
+      "|---|---|",
+      `| Category (exact) | ${pct(e.golden.summary.category)} |`,
+      `| Repeat signal (exact) | ${pct(e.golden.summary.repeat_signal)} |`,
+      `| Top theme (exact) | ${pct(e.golden.summary.top_theme)} |`,
+      `| Theme set overlap (mean Jaccard) | ${pct(e.golden.summary.themes_overlap)} |`,
+      "",
+      "### Where the engine failed",
+      "",
+    );
+    if (e.golden.failures.length === 0) lines.push("No disagreements.");
+    for (const f of e.golden.failures) {
+      lines.push(
+        `- Item ${f.itemId.slice(0, 8)}, ${f.field}: you said "${f.admin}", engine said "${f.ai}". Why: ${f.note ?? "(not yet written)"}`,
+      );
+    }
+  } else {
+    lines.push(
+      "Agreement not yet computed (labels incomplete or not revealed).",
+    );
+  }
+  lines.push("", "## 4. Places AI output was rejected or corrected", "");
+  if (e.corrections.length === 0) lines.push("None recorded yet.");
+  for (const c of e.corrections) {
+    lines.push(
+      `- ${c.date}, item ${c.itemId.slice(0, 8)}: AI output ${JSON.stringify(c.aiOutput)} corrected to ${JSON.stringify(c.correctedOutput)}. Reason: ${c.reason}`,
+    );
+  }
+  if (e.notes.length > 0)
+    lines.push(
+      "",
+      "## 5. Notes and limitations",
+      "",
+      ...e.notes.map((n) => `- ${n}`),
+    );
+  return lines.join("\n") + "\n";
+}

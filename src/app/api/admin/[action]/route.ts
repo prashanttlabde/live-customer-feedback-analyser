@@ -1,5 +1,16 @@
 import { getDb } from "@/db/client";
+import { z } from "zod";
 import { guardMutation } from "@/lib/mode";
+import { loadThemes } from "@/lib/themes";
+import { getVisibleRun } from "@/lib/visible-run";
+import { validLabels } from "@/evidence/agreement";
+import {
+  generateGoldenSet,
+  revealAndCompare,
+  saveFailureNote,
+  saveGoldenLabels,
+} from "@/evidence/golden";
+import { addCorrection, evidenceExport, GOLDEN_SEED } from "@/evidence/service";
 import { findSourceByName, ingestItems } from "@/pipeline/ingest";
 import {
   parseCsvImport,
@@ -69,6 +80,101 @@ async function handleImport(request: Request): Promise<Response> {
   }
 }
 
+const labelsSchema = z.object({
+  itemId: z.string().uuid(),
+  category: z.string(),
+  repeat_signal: z.string(),
+  themes: z.array(z.string()),
+});
+const noteSchema = z.object({
+  itemId: z.string().uuid(),
+  note: z.string().trim().min(3).max(1000),
+});
+const correctionSchema = z.object({
+  itemId: z.string().uuid(),
+  correctedOutput: z.object({
+    category: z.string().optional(),
+    repeat_signal: z.string().optional(),
+    themes: z.array(z.string()).optional(),
+  }),
+  reason: z.string().trim().min(5).max(1000),
+});
+
+async function handleEvidence(
+  action: string,
+  request: Request,
+): Promise<Response> {
+  const db = getDb();
+  const run = await getVisibleRun(db, "admin");
+  if (!run)
+    return Response.json(
+      { error: "No classification run exists yet" },
+      { status: 409 },
+    );
+  const body: unknown = await request.json().catch(() => ({}));
+  const codes = new Set(loadThemes().themes.map((t) => t.code));
+
+  if (action === "golden-generate") {
+    return Response.json({
+      items: await generateGoldenSet(db, run, GOLDEN_SEED),
+    });
+  }
+  if (action === "golden-label") {
+    const p = labelsSchema.safeParse(body);
+    if (!p.success)
+      return Response.json({ error: "Invalid labels" }, { status: 400 });
+    const problem = validLabels(p.data, codes);
+    if (problem) return Response.json({ error: problem }, { status: 400 });
+    await saveGoldenLabels(db, GOLDEN_SEED, p.data.itemId, {
+      category: p.data.category,
+      repeat_signal: p.data.repeat_signal,
+      themes: p.data.themes,
+    });
+    return Response.json({ ok: true });
+  }
+  if (action === "golden-reveal") {
+    try {
+      const result = await revealAndCompare(db, GOLDEN_SEED, run);
+      return Response.json({
+        summary: result.summary,
+        disagreements: result.disagreements.length,
+      });
+    } catch (error) {
+      return Response.json(
+        { error: error instanceof Error ? error.message : "Reveal failed" },
+        { status: 409 },
+      );
+    }
+  }
+  if (action === "golden-note") {
+    const p = noteSchema.safeParse(body);
+    if (!p.success)
+      return Response.json(
+        { error: "A note of 3 to 1000 characters is required" },
+        { status: 400 },
+      );
+    await saveFailureNote(db, GOLDEN_SEED, p.data.itemId, p.data.note);
+    return Response.json({ ok: true });
+  }
+  if (action === "correction-add") {
+    const p = correctionSchema.safeParse(body);
+    if (!p.success)
+      return Response.json({ error: "Invalid correction" }, { status: 400 });
+    try {
+      await addCorrection(db, p.data);
+      return Response.json({ ok: true });
+    } catch (error) {
+      return Response.json(
+        { error: error instanceof Error ? error.message : "Failed" },
+        { status: 400 },
+      );
+    }
+  }
+  return new Response(await evidenceExport(db), {
+    headers: { "content-type": "text/markdown; charset=utf-8" },
+  });
+}
+
 /** Admin mutation entry point. Actions are implemented stage by stage. */
 export async function POST(
   request: Request,
@@ -79,6 +185,18 @@ export async function POST(
   const { action } = await context.params;
 
   if (action === "import") return handleImport(request);
+  if (
+    [
+      "golden-generate",
+      "golden-label",
+      "golden-reveal",
+      "golden-note",
+      "correction-add",
+      "evidence-export",
+    ].includes(action)
+  ) {
+    return handleEvidence(action, request);
+  }
   if (action === "clean")
     return Response.json(await rescrubStoredItems(getDb()));
   return Response.json(
