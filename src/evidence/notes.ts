@@ -126,19 +126,18 @@ export async function loadRevealItems(
     });
   const picks = new Map(
     pickCorrectionCandidates(
-      all
-        .filter((i) => !i.confirmed)
-        .map((i) => ({
-          itemId: i.itemId,
-          fields: i.fields,
-          note: i.note
-            ? {
-                failureType: i.note.failureType,
-                note: i.note.note,
-                status: i.note.status,
-              }
-            : null,
-        })),
+      // The suggestion set is fixed: confirming one never makes a replacement appear.
+      all.map((i) => ({
+        itemId: i.itemId,
+        fields: i.fields,
+        note: i.note
+          ? {
+              failureType: i.note.failureType,
+              note: i.note.note,
+              status: i.note.status,
+            }
+          : null,
+      })),
     ).map((p) => [p.itemId, p]),
   );
   return all.map((i) => ({ ...i, suggested: picks.get(i.itemId) ?? null }));

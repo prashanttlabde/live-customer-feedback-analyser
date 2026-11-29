@@ -128,8 +128,9 @@ export default async function EvidencePage() {
             {e.golden.aiAssist ? (
               <p className="mt-1 text-muted">
                 Failure notes and correction reasons were drafted with AI
-                assistance (model {e.golden.aiAssist.model}, prompt{" "}
-                {e.golden.aiAssist.promptVersion}) and reviewed by the admin.
+                assistance (model {e.golden.aiAssist.models.join(" and ")},
+                prompt {e.golden.aiAssist.promptVersions.join(" and ")}) and
+                reviewed by the admin.
               </p>
             ) : null}
           </>

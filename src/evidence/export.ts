@@ -45,7 +45,7 @@ export type EvidenceInput = {
       none: number;
     };
     /** Set when at least one note was drafted by the model. */
-    aiAssist: { model: string; promptVersion: string } | null;
+    aiAssist: { models: string[]; promptVersions: string[] } | null;
   };
   corrections: {
     itemId: string;
@@ -117,7 +117,7 @@ export function evidenceMarkdown(e: EvidenceInput): string {
     if (e.golden.aiAssist) {
       lines.push(
         "",
-        `Failure notes and correction reasons were drafted with AI assistance (model ${e.golden.aiAssist.model}, prompt ${e.golden.aiAssist.promptVersion}) and reviewed by the admin.`,
+        `Failure notes and correction reasons were drafted with AI assistance (model ${e.golden.aiAssist.models.join(" and ")}, prompt ${e.golden.aiAssist.promptVersions.join(" and ")}) and reviewed by the admin.`,
       );
     }
   } else {

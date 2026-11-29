@@ -15,7 +15,7 @@ import {
   revealAndCompare,
   saveGoldenLabels,
 } from "@/evidence/golden";
-import { addCorrection } from "@/evidence/corrections";
+import { addCorrection, removeCorrection } from "@/evidence/corrections";
 import {
   acceptAll,
   acceptNote,
@@ -221,6 +221,14 @@ async function handleEvidence(
       accepted: await acceptAll(db, GOLDEN_SEED, p.data.notes),
     });
   }
+  if (action === "correction-remove") {
+    const p = z.object({ itemId: z.string().uuid() }).safeParse(body);
+    if (!p.success)
+      return Response.json({ error: "Invalid item" }, { status: 400 });
+    return Response.json({
+      removed: await removeCorrection(db, p.data.itemId),
+    });
+  }
   if (action === "correction-confirm") {
     const p = z.object({ itemId: z.string().uuid() }).safeParse(body);
     if (!p.success)
@@ -288,6 +296,7 @@ export async function POST(
       "golden-note-accept",
       "golden-accept-all",
       "correction-confirm",
+      "correction-remove",
       "correction-add",
       "evidence-export",
     ].includes(action)

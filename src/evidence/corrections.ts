@@ -39,3 +39,15 @@ export async function addCorrection(
     reason: input.reason,
   });
 }
+
+/** Removes an item from the corrections log (the admin decides which corrections to keep). */
+export async function removeCorrection(
+  db: Db,
+  itemId: string,
+): Promise<number> {
+  const removed = await db
+    .delete(corrections)
+    .where(eq(corrections.itemId, itemId))
+    .returning({ id: corrections.id });
+  return removed.length;
+}

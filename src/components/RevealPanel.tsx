@@ -178,7 +178,8 @@ export function RevealPanel({
   const [progress, setProgress] = useState<string | null>(null);
   const missing = items.filter((i) => !i.note).length;
   const pending = items.filter((i) => i.note?.status === "pending");
-  const suggested = items.filter((i) => i.suggested || i.confirmed);
+  const suggested = items.filter((i) => i.suggested);
+  const confirmedLog = items.filter((i) => i.confirmed);
 
   async function draftAll() {
     let remaining = missing;
@@ -286,7 +287,7 @@ export function RevealPanel({
                   Item {i.itemId.slice(0, 8)} ·{" "}
                   {i.suggested?.failureType ?? i.note?.failureType}
                 </p>
-                <p className="mt-1">{i.suggested?.note ?? i.note?.note}</p>
+                <p className="mt-1">{i.suggested?.note}</p>
                 {i.confirmed ? (
                   <p className="mt-2 text-ok-text">
                     Confirmed: in the corrections log.
@@ -302,6 +303,48 @@ export function RevealPanel({
                     Confirm correction
                   </button>
                 )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {confirmedLog.length > 0 ? (
+        <section
+          aria-labelledby="corrections-log"
+          className="rounded-3xl border border-line bg-surface p-5"
+        >
+          <h3 id="corrections-log" className="mb-1 font-medium">
+            Corrections log ({confirmedLog.length})
+          </h3>
+          <p className="mb-3 text-xs text-muted">
+            Everything below appears in the Evidence Log. The brief asks for 2
+            to 3 well-explained corrections: remove any you do not want to keep.
+          </p>
+          <ul className="space-y-2">
+            {confirmedLog.map((i) => (
+              <li
+                key={i.itemId}
+                className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line bg-surface-2 p-3 text-sm"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="text-xs text-muted">
+                    Item {i.itemId.slice(0, 8)} ·{" "}
+                    {i.note?.failureType ?? "no note"}
+                  </span>
+                  <span className="mt-1 block">
+                    {i.note?.note ?? "(no reason)"}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    call("correction-remove", { itemId: i.itemId })
+                  }
+                  className="rounded-full border border-line px-4 py-1.5 hover:bg-surface"
+                >
+                  Remove from log
+                </button>
               </li>
             ))}
           </ul>

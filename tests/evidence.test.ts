@@ -137,8 +137,8 @@ describe("evidenceMarkdown", () => {
       ],
       noteStats: { accepted: 1, edited: 0, pending: 0, none: 0 },
       aiAssist: {
-        model: "openai/gpt-oss-120b",
-        promptVersion: "golden-note.v1",
+        models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+        promptVersions: ["golden-note.v1"],
       },
     },
     corrections: [
@@ -173,7 +173,7 @@ describe("evidenceMarkdown", () => {
     expect(md).toContain("openai/gpt-oss-120b");
     expect(md).toContain("1 accepted unchanged, 0 edited by the admin");
     expect(md).toContain(
-      "Failure notes and correction reasons were drafted with AI assistance (model openai/gpt-oss-120b, prompt golden-note.v1) and reviewed by the admin.",
+      "Failure notes and correction reasons were drafted with AI assistance (model openai/gpt-oss-120b and openai/gpt-oss-20b, prompt golden-note.v1) and reviewed by the admin.",
     );
   });
 

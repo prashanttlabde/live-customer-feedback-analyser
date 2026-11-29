@@ -63,7 +63,7 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
       else if (f.status === "edited") noteStats.edited += 1;
       else noteStats.pending += 1;
     }
-    const [aiNote] = await db
+    const aiNotes = await db
       .select({
         model: goldenNotes.model,
         promptVersion: goldenNotes.promptVersion,
@@ -71,10 +71,21 @@ export async function buildEvidenceInput(db: Db): Promise<EvidenceInput> {
       .from(goldenNotes)
       .where(
         and(eq(goldenNotes.seed, GOLDEN_SEED), eq(goldenNotes.draftedBy, "ai")),
-      )
-      .limit(1);
-    if (aiNote?.model && aiNote.promptVersion)
-      aiAssist = { model: aiNote.model, promptVersion: aiNote.promptVersion };
+      );
+    const models = [
+      ...new Set(
+        aiNotes.map((n) => n.model).filter((m): m is string => Boolean(m)),
+      ),
+    ].sort();
+    const prompts = [
+      ...new Set(
+        aiNotes
+          .map((n) => n.promptVersion)
+          .filter((m): m is string => Boolean(m)),
+      ),
+    ].sort();
+    if (models.length > 0 && prompts.length > 0)
+      aiAssist = { models, promptVersions: prompts };
   }
   const corr = await db.select().from(corrections);
   const customerSources = perSource.rows;
