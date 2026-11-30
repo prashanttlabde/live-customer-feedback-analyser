@@ -149,7 +149,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `chore(deploy): production configuration`
 - **GATE:** human confirms the public link in an incognito window.
 
-## Stage 14: Real run (admin, local)
+## Stage 14: Real run (admin, local) (done 2026-11-30: main run and journey run approved and published; see docs/ACCEPTANCE.md)
 - **Objective:** real data, evidence, published.
 - **Tasks:** human imports sources; agent guides collect → clean → classify → aggregate → synthesise → checks; human labels golden set (20), enters 2-3 corrections, sets controllability/link-to-metric with rationale; Evidence export; Approve and Publish.
 - **Commands:** `pnpm pipeline:collect|import|clean|classify|aggregate|synthesize|checks|approve`.
@@ -167,7 +167,7 @@ Source/platform facts are NEEDS VERIFICATION until the stage that uses them (see
 - **Commit message:** `feat(journey): isolated journey-step tagging, page, downloads and checks`
 - **GATE:** human confirms Journey page and downloads on the live URL.
 
-## Stage 15: Final acceptance and handover
+## Stage 15: Final acceptance and handover (checklist walked in docs/ACCEPTANCE.md; release tag v1.0.0)
 - **Objective:** sign-off.
 - **Tasks:** walk PRD section 15 checklist on the live URL; complete README (setup, modes, commands, env, local admin run, redeploy) and `.env.example`; update docs to match what was built; tag release.
 - **Commands:** `git tag v1.0.0 && git push --tags`.
