@@ -51,3 +51,6 @@ docs/pilot/
 # playwright
 /test-results/
 /playwright-report/
+
+# private chat export
+CHAT_TRANSCRIPT.txt
