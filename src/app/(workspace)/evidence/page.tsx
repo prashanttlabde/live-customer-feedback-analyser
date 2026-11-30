@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { PageHeader } from "@/components/PageHeader";
 import { StateBlock } from "@/components/StateBlock";
 import { getDb } from "@/db/client";
@@ -9,6 +10,8 @@ const pct = (v: number | null) =>
   v === null ? "not yet computed" : `${(v * 100).toFixed(0)}%`;
 
 export default async function EvidencePage() {
+  // Never touch the database while Next prerenders at build time.
+  await connection();
   const db = getDb();
   const run = await getVisibleRun(db, getAppMode());
   if (!run) {

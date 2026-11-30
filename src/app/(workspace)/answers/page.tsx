@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { eq } from "drizzle-orm";
 import { PageHeader } from "@/components/PageHeader";
 import { StateBlock } from "@/components/StateBlock";
@@ -32,6 +33,8 @@ const pct = (v: number | null) =>
   v === null ? "insufficient data" : `${(v * 100).toFixed(0)}%`;
 
 export default async function AnswersPage() {
+  // Never touch the database while Next prerenders at build time.
+  await connection();
   const db = getDb();
   const run = await getVisibleRun(db, getAppMode());
   const rows = run

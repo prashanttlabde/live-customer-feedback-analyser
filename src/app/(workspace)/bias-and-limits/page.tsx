@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { sql } from "drizzle-orm";
 import { cutThemeStats } from "@/analysis/aggregate";
 import { DEFAULT_POPULATION, inPopulation, ratingBand } from "@/analysis/types";
@@ -12,6 +13,8 @@ const pct = (n: number, d: number) =>
 
 export default async function BiasPage() {
   const { run, data, themes, minN } = await getAnalysisData();
+  // Never touch the database while Next prerenders at build time.
+  await connection();
   const db = getDb();
   const facts = await db.select().from(referenceFacts);
   const companyRows = await db.execute(sql`

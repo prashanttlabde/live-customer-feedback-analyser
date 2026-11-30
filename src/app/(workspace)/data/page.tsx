@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { sql } from "drizzle-orm";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
@@ -28,6 +29,8 @@ export default async function DataPage({
   searchParams: Promise<Params>;
 }) {
   const params = await searchParams;
+  // Never touch the database while Next prerenders at build time.
+  await connection();
   const db = getDb();
   const run = await getVisibleRun(db, getAppMode());
   if (!run) {

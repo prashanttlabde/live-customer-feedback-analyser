@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { themeStats } from "@/analysis/aggregate";
 import { rankOpportunities, RANKING_RULE } from "@/analysis/scoring";
 import { DEFAULT_POPULATION, inPopulation } from "@/analysis/types";
@@ -28,6 +29,8 @@ export default async function OpportunitiesPage() {
     .map((t) => t.code);
   const stats = themeStats(pop, codes, minN);
   const label = new Map(themes.themes.map((t) => [t.code, t.label]));
+  // Never touch the database while Next prerenders at build time.
+  await connection();
   const rows = await getDb().select().from(opportunityConfig);
   const ranking = rankOpportunities(
     stats,
