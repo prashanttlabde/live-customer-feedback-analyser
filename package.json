@@ -32,7 +32,7 @@
     "e2e": "playwright test",
     "pipeline:journey": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/journey.ts",
     "db:backfill-market": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/backfill-market.ts",
-    "dev:admin": "APP_MODE=admin next dev"
+    "dev:admin": "APP_MODE=admin next dev -H 127.0.0.1"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

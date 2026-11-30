@@ -36,7 +36,7 @@ Independent student project. Not affiliated with Urban Company. Uses only public
 ```
 cd "/Users/prashanttlabde/My files/PM/Graduation project"
 export PATH="$HOME/.npm-global/bin:$PATH"   # once per terminal, or add it to ~/.zshrc
-pnpm dev:admin                              # admin pages at http://localhost:3000/overview (Ctrl+C to stop)
+pnpm dev:admin                              # admin pages at http://localhost:3000/overview (Ctrl+C to stop); listens on this computer only
 ```
 The pipeline commands below run in a terminal and do not need the web app. The admin pages (`/admin/golden-set`, `/admin/approve`, `/admin/import`) need `pnpm dev:admin`. The live Vercel site always stays in viewer mode.
 
