@@ -29,6 +29,11 @@ describe("toCsv", () => {
     expect(out.split("\n")[1].endsWith(",plain")).toBe(true);
   });
 
+  it("leaves real negative numbers untouched but still guards numeric-looking text", () => {
+    const out = toCsv([{ n: -1.5, t: "-1.5" }]);
+    expect(out.split("\n")[1]).toBe("-1.5,'-1.5");
+  });
+
   it("serialises objects as JSON and writes headers for empty data", () => {
     expect(toCsv([{ a: { b: 1 } }])).toContain('"{""b"":1}"');
     expect(toCsv([], ["a", "b"])).toBe("a,b\n");

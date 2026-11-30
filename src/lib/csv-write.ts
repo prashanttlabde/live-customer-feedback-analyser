@@ -1,8 +1,11 @@
-/** CSV writer. Cells that could be read as spreadsheet formulas are prefixed with an apostrophe. */
+/**
+ * CSV writer. Text cells that could be read as spreadsheet formulas are prefixed with an apostrophe.
+ * Real numbers (for example a negative mean sentiment) are written as they are.
+ */
 function cell(value: unknown): string {
   if (value === null || value === undefined) return "";
   let text = typeof value === "object" ? JSON.stringify(value) : String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  if (typeof value !== "number" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
