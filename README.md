@@ -32,6 +32,14 @@ Independent student project. Not affiliated with Urban Company. Uses only public
 | `YOUTUBE_API_KEY` | local | YouTube Data API (free key) |
 | `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_LANDING_HEADING`, `NEXT_PUBLIC_LANDING_SUBTITLE`, `NEXT_PUBLIC_CTA_LABEL` | both | landing page copy |
 
+## Start admin mode (whenever you need to run the pipeline)
+```
+cd "/Users/prashanttlabde/My files/PM/Graduation project"
+export PATH="$HOME/.npm-global/bin:$PATH"   # once per terminal, or add it to ~/.zshrc
+pnpm dev:admin                              # admin pages at http://localhost:3000/overview (Ctrl+C to stop)
+```
+The pipeline commands below run in a terminal and do not need the web app. The admin pages (`/admin/golden-set`, `/admin/approve`, `/admin/import`) need `pnpm dev:admin`. The live Vercel site always stays in viewer mode.
+
 ## Pipeline commands (admin, local)
 ```
 pnpm pipeline:source add|list          # source registry
